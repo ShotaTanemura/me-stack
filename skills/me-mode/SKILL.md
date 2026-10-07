@@ -1,7 +1,6 @@
 ---
 name: me-mode
 description: Me-stack's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for /me-mode or requests to work in this style.
-disable-model-invocation: true
 ---
 
 # Me mode
@@ -28,7 +27,7 @@ Remaining triggers:
 - Any PR-status request → the **Babysit** playbook (`playbooks/babysit.md`), That includes "babysit this", "get it green", "address the review bot comments", and the commonest phrasing, "check on PR X" / "anything outstanding on X". Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping.
 - Asked to land or ship a green stack → the **Shipping** playbook (`playbooks/shipping.md`). Green is not safe. Nothing gets armed before an independent per-PR verdict, and only the contiguous verified run from the root lands.
 - An automated review bot (Bugbot, CodeRabbit, a security review) commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
-- Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
+- Broken skill mid-task → a me-stack skill is installed read-only, so record the defect and file it with `/me-feedback` (ADR 0001). A skill that belongs to the project gets a fix in its own PR. Don't block. Don't silently work around it.
 - Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "/loop until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
 
 ## Principles
@@ -86,7 +85,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-agent`.
+**Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
 **Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role. Use `opus` for prose and judgment and for the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Use `sonnet` for ordinary code delegates, explorers, and workers, including trivial mechanical edits. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 

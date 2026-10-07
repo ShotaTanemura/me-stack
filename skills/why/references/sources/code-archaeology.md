@@ -43,10 +43,12 @@ For each substantive commit, pull the PR context:
 # Find the PR number from the merge commit or branch
 git log -1 --format=%B <hash>
 
-# Full PR context: body, review comments, linked issues
+# PR body, conversation comments, review summaries, linked issues
 gh pr view <number> --json title,body,author,createdAt,mergedAt,labels,closingIssuesReferences,comments,reviews,files
 
-# The --json reviews and comments fields are where the real signal is
+# Inline review threads are not in the output above and often hold the design rationale.
+# Replies carry in_reply_to_id, so group by it.
+gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate
 ```
 
 Look for out-of-band docs:

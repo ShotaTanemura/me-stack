@@ -58,7 +58,7 @@ As results come back, build a unified picture:
 
 1. **Parse all findings** from the reviewers
 2. **Identify consensus**. Findings raised by 2+ reviewers independently are the highest signal. The reviewers share a model family, so agreement is weaker evidence than it would be across vendors.
-3. **Identify lone-model findings**. Still worth reading, but weight accordingly.
+3. **Identify lone-reviewer findings**. Still worth reading, but weight accordingly.
 4. **Deduplicate**. Different reviewers may describe the same issue differently. Merge these and note which reviewers raised it.
 5. **Note disagreements**. If one reviewer flags something and another explicitly says the opposite, that's useful context for the verdict.
 

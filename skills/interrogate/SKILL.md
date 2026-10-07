@@ -49,6 +49,7 @@ Read `references/reviewer-prompt.md` and fill in the template with:
 2. The diff or file contents
 3. The review rubric from `references/rubric.md`
 4. The code-quality lens from `references/code-quality-review.md`
+5. `{BOUNDARY}`, one value per run. Generate it with `uuidgen`, check with `grep -F` that it does not appear in the diff or files, and use the same value in all three places in the template for every reviewer. A fixed marker would let reviewed text close the data block early.
 
 The same filled template goes to all reviewers, so every reviewer applies the code-quality lens. Append one line to each: `Start your review from <angle>. Report everything you find, not only this angle.`
 

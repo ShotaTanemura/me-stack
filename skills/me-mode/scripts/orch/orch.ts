@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -225,6 +226,11 @@ function projectSlug(repo: string): string {
   return repo.replace(/[^A-Za-z0-9]/g, "-");
 }
 
+function projectKey(repo: string): string {
+  const hash = createHash("sha1").update(repo).digest("hex").slice(0, 8);
+  return `${projectSlug(repo)}-${hash}`;
+}
+
 function currentRepo(): string {
   const fromEnv = process.env.ORCH_REPO;
   if (fromEnv !== undefined && fromEnv.trim().length > 0) {
@@ -259,8 +265,8 @@ function storeDirectory(values: Values): string {
       "set --store <dir> or ORCH_STORE, or export CLAUDE_PLUGIN_DATA"
     );
   }
-  const slug = projectSlug(currentRepo());
-  return join(data, "projects", slug, "orchestrate", slug);
+  const key = projectKey(currentRepo());
+  return join(data, "projects", key, "orchestrate", key);
 }
 
 function frontierRepo(call: Invocation): string {

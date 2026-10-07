@@ -8,6 +8,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -590,6 +591,22 @@ describe("orch CLI", () => {
     const missing = runCli(["init"], bare);
     expect(missing.code).toBe(1);
     expect(missing.stderr).toContain("CLAUDE_PLUGIN_DATA");
+  });
+
+  it("keys the default store by path slug plus hash so punctuation-only differences stay apart", async () => {
+    const data = await makeDirectory();
+    const storeFor = (repo: string): string => {
+      const env = { ...process.env, CLAUDE_PLUGIN_DATA: data, ORCH_REPO: repo };
+      delete env.ORCH_STORE;
+      const init = runCli(["init"], env);
+      expect(init.code).toBe(0);
+      return init.stdout;
+    };
+    const dotted = storeFor("/r/a.b");
+    const dashed = storeFor("/r/a-b");
+    expect(dotted).not.toBe(dashed);
+    const hash = createHash("sha1").update("/r/a.b").digest("hex").slice(0, 8);
+    expect(dotted).toContain(join(data, "projects", `-r-a-b-${hash}`));
   });
 
   it("maps user and not-found outcomes to the preserved exit codes", async () => {

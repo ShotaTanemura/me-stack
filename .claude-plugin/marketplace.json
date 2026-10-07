@@ -1,0 +1,12 @@
+{
+  "name": "me-stack",
+  "owner": { "name": "Shota Tanemura" },
+  "description": "Personal Claude Code workflow stack forked from pstack.",
+  "plugins": [
+    {
+      "name": "me-stack",
+      "source": "./",
+      "description": "Personal Claude Code workflow stack forked from pstack."
+    }
+  ]
+}

@@ -36,13 +36,13 @@ Output exactly the format below. No preamble, no narration. One sentence per cel
 
 ## Accepted
 
-| Problem | Proposal | Routing |
-|---|---|---|
-| <failure mode in a skill the parent used> | <change to that skill's body> | <skill path + section> |
-| <skill existed but didn't trigger> | <tune the skill's description so it fires next time> | <tune description: <skill path>> |
-| <new pattern, no existing skill is a real home> | <draft a new skill via skill-creator> | <new skill via skill-creator: <kebab-name>> |
+| Problem | Proposal | Routing | Evidence |
+|---|---|---|---|
+| <failure mode in a skill the parent used> | <change to that skill's body> | <skill path + section> | <turn number or short quote> |
+| <skill existed but didn't trigger> | <tune the skill's description so it fires next time> | <tune description: <skill path>> | <turn number or short quote> |
+| <new pattern, no existing skill is a real home> | <draft a new skill via skill-creator> | <new skill via skill-creator: <kebab-name>> | <turn number or short quote> |
 
-One row per finding. The user approves row by row.
+One row per finding. Copy the Evidence from the reviewer finding behind each row, since the parent files it as the issue's evidence. A finding with no transcript evidence does not get a row. Reject it under the criterion it fails. The user approves row by row.
 
 ## Rejected
 

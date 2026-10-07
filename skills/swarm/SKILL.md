@@ -26,9 +26,9 @@ Open a TodoWrite list with one entry per phase before launching anything.
 
 ## Phase B: Fan out
 
-Spawn all N workers in one message with `subagent_type: "general-purpose"`, `isolation: "worktree"`, `run_in_background: true`, and the step 4 `model`. A worker that only reads and reports can skip `isolation`.
+Spawn all N workers in one message with `subagent_type: "general-purpose"`, `isolation: "worktree"`, `run_in_background: true`, and the step 4 `model`. A worker that only reads and reports on the current branch can skip `isolation`.
 
-When a worker must start from a branch other than the current one, its brief names the branch. A branch checked out elsewhere cannot be checked out again in a worktree, so a read-only worker runs `git checkout --detach <branch>` and a writing worker creates its own branch with `git switch -c <worker-branch> <branch>`.
+A worker that targets another branch always gets `isolation: "worktree"`, even if it only reads, because checking out there would change the parent's working tree. Its brief names the branch. A branch checked out elsewhere cannot be checked out again in a worktree, so a read-only worker runs `git checkout --detach <branch>` and a writing worker creates its own branch with `git switch -c <worker-branch> <branch>`.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 

@@ -11,7 +11,7 @@ Defer to comment-sicko's fresh perspective.
 
 ## Scope
 
-Use the caller's files or diff. Otherwise use the current diff against the base branch, default `main`, including the working tree.
+Use the caller's files or diff. Otherwise use the current diff against the branch's base, including the working tree. The base is the PR base from `gh pr view --json baseRefName`, else the upstream branch, else `main`.
 
 ## Steps
 

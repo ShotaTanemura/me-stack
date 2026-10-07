@@ -31,7 +31,7 @@ Run the **arena** skill with the design-sketch task and the Phase A grounding ar
 
 Use `opus` runners, each with a different design lens such as data-first, call-site-first, or smallest public surface. The **arena** skill's Phase A describes lenses.
 
-Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape.
+Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape. If arena returns candidates that converge on one shape, rerun it once with materially different lenses, for example by asking each runner for the shape that differs most from the others. If they still converge, record that in the rationale and proceed with the consensus shape.
 
 Screen every candidate against [`references/design-red-flags.md`](references/design-red-flags.md) before synthesis. Assume the next contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Prefer the design where a change that looks right from one file is right for the whole repo.
 

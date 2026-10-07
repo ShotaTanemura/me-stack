@@ -49,6 +49,7 @@ Read `references/reviewer-prompt.md` and fill in the template with:
 2. The diff or file contents
 3. The review rubric from `references/rubric.md`
 4. The code-quality lens from `references/code-quality-review.md`
+5. `{BOUNDARY}`, one value per run. Generate it with `uuidgen`, check with `grep -F` that it does not appear in the diff or files, and use the same value in all three places in the template for every reviewer. A fixed marker would let reviewed text close the data block early.
 
 The same filled template goes to all reviewers, so every reviewer applies the code-quality lens. Append one line to each: `Start your review from <angle>. Report everything you find, not only this angle.`
 
@@ -58,7 +59,7 @@ As results come back, build a unified picture:
 
 1. **Parse all findings** from the reviewers
 2. **Identify consensus**. Findings raised by 2+ reviewers independently are the highest signal. The reviewers share a model family, so agreement is weaker evidence than it would be across vendors.
-3. **Identify lone-model findings**. Still worth reading, but weight accordingly.
+3. **Identify lone-reviewer findings**. Still worth reading, but weight accordingly.
 4. **Deduplicate**. Different reviewers may describe the same issue differently. Merge these and note which reviewers raised it.
 5. **Note disagreements**. If one reviewer flags something and another explicitly says the opposite, that's useful context for the verdict.
 

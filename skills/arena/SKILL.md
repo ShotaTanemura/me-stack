@@ -20,16 +20,16 @@ Open a TodoWrite list with one entry per phase before launching anything.
 
 ## Phase A: Frame
 
-The N candidates will receive the same prompt, so the prompt is the contract.
+The N candidates receive the same task brief, and each also gets its own approach lens (step 3). The brief is the contract.
 
 1. State the artifact each candidate is producing.
-2. Derive the rubric. State what success looks like for *this* task, then turn it into 3-6 concrete gradeable criteria. The rubric is the picker's tool in Phase D. Candidates only see the task.
+2. Derive the rubric. State what success looks like for *this* task, then turn it into 3-6 concrete gradeable criteria. The rubric is the picker's tool in Phase D. Candidates see the task brief and their own lens, never the rubric.
 3. Pick the runners and their approach lenses. Use `opus` when the work is judgment-sensitive and `sonnet` when it is generation-bound. The runners share a model family, so identical prompts converge. Give each runner a different approach lens in its prompt (for example data-first, call-site-first, smallest diff, or most general). A lens sets where a runner starts, not what it may produce. Spawn more when the arena covers multiple design directions. Use the same lens N times only when the work is generation-bound rather than judgment-sensitive.
-4. Assign output paths. Each candidate writes to its own location, per the **separate-before-serializing-shared-state** principle skill. Spawn a runner that edits the repo with `isolation: "worktree"`. A runner that writes only a design or report writes to `${CLAUDE_PLUGIN_DATA}/projects/<project-key>/arena-<slug>/candidate-<n>/`. `<project-key>` is the main checkout's absolute path with every non-alphanumeric character replaced by `-`, then `-`, then the first 8 hex characters of the SHA-1 of that path (`printf %s "<path>" | shasum | cut -c1-8`). The hash keeps `/repo/a.b` and `/repo/a-b` apart.
+4. Assign output paths. Each candidate writes to its own location, per the **separate-before-serializing-shared-state** principle skill. Spawn a runner that edits the repo with `isolation: "worktree"`. A runner that writes only a design or report writes inside one run directory. Create it once, before spawning, with `mkdir -p "<projects-dir>" && mktemp -d "<projects-dir>/arena-<task-slug>-XXXXXX"`, where `<projects-dir>` is `${CLAUDE_PLUGIN_DATA}/projects/<project-key>` and `<task-slug>` is a short kebab-case name for the task. `mktemp` makes the name unique and creates it atomically, so two arenas never share a directory. Each runner writes to `candidate-<n>/` inside it, and the judge and the graft read only that run directory. `<project-key>` is the main checkout's absolute path with every non-alphanumeric character replaced by `-`, then `-`, then the first 8 hex characters of the SHA-1 of that path (`printf %s "<path>" | shasum | cut -c1-8`). The hash keeps `/repo/a.b` and `/repo/a-b` apart.
 
 ## Phase B: Fan out
 
-Spawn all N subagents in one message with `subagent_type: "general-purpose"`, the step 3 `model`, and `run_in_background: true`, each with the task, the path to the shared grounding, its own output path, and instructions to produce both the artifact and a short rationale.
+Spawn all N subagents in one message with `subagent_type: "general-purpose"`, the step 3 `model`, and `run_in_background: true`, each with the task, its approach lens, the path to the shared grounding, its own output path, and instructions to produce both the artifact and a short rationale.
 
 Each rationale names the alternatives the candidate considered and what it rejected.
 

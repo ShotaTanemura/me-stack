@@ -1,7 +1,6 @@
 ---
 name: me-mode
 description: Me-stack's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for /me-mode or requests to work in this style.
-disable-model-invocation: true
 ---
 
 # Me mode

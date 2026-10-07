@@ -10,6 +10,7 @@ import {
   queryBackoffSeconds,
   readSnapshot,
   runQueued,
+  runSimple,
   selectTierMajorStackDecision,
 } from "./policy.ts";
 import {
@@ -417,4 +418,97 @@ it("uses the specified retry floor and cap", () => {
   expect(queryBackoffSeconds(1, 1)).toBe(60);
   expect(queryBackoffSeconds(1, 2)).toBe(120);
   expect(queryBackoffSeconds(60, 4)).toBe(300);
+});
+
+describe("watch deadline", () => {
+  const countingReader = (
+    reads: { count: number },
+    failures: boolean
+  ): GitHubReader => {
+    const base = fakeReader({
+      fastPath: { kind: "checks", checks: [pendingCheck()] },
+    });
+    return {
+      ...base,
+      async pullRequest(pr: PrContext) {
+        reads.count += 1;
+        if (failures)
+          throw new WatcherQueryError({
+            kind: "command-exit",
+            retryable: true,
+            detail: "rate limited",
+            code: 1,
+          });
+        return base.pullRequest(pr);
+      },
+    };
+  };
+  const watch = (
+    reader: GitHubReader,
+    sleeps: number[],
+    watchOptions: PollingOptions,
+    stopAfterSleeps = Infinity
+  ) => {
+    let now = 0;
+    return runSimple({
+      dependencies: {
+        reader,
+        clock: {
+          now: () => now,
+          observedAt: () => "2026-07-26T00:00:00.000Z",
+          async sleep(seconds) {
+            sleeps.push(seconds);
+            now += seconds;
+            if (sleeps.length >= stopAfterSleeps) throw new Error("stop");
+          },
+        },
+        emit() {},
+      },
+      contexts: [context(40)],
+      mode: "single",
+      statusOnly: false,
+      options: watchOptions,
+    });
+  };
+
+  it("caps the poll sleep at the time left and queries nothing after the deadline", async () => {
+    const reads = { count: 0 };
+    const sleeps: number[] = [];
+    const verdict = await watch(countingReader(reads, false), sleeps, {
+      ...options,
+      interval: 30,
+      timeout: 10,
+    });
+    expect(sleeps).toEqual([10]);
+    expect(reads.count).toBe(1);
+    expect(verdict.kind).toBe("TIMEOUT");
+  });
+
+  it("caps the retry backoff at the time left and queries nothing after the deadline", async () => {
+    const reads = { count: 0 };
+    const sleeps: number[] = [];
+    const verdict = await watch(countingReader(reads, true), sleeps, {
+      ...options,
+      interval: 30,
+      timeout: 20,
+    });
+    expect(sleeps).toEqual([20]);
+    expect(reads.count).toBe(1);
+    expect(verdict).toMatchObject({ kind: "TIMEOUT", exitCode: 5 });
+  });
+
+  it("sleeps the full interval when the timeout is disabled", async () => {
+    const reads = { count: 0 };
+    const sleeps: number[] = [];
+    await expect(
+      watch(
+        countingReader(reads, false),
+        sleeps,
+        { ...options, interval: 30, timeout: 0 },
+        2
+      )
+    ).rejects.toThrow("stop");
+    expect(sleeps).toEqual([30, 30]);
+    expect(reads.count).toBe(2);
+  });
 });

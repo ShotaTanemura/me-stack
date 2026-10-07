@@ -366,7 +366,20 @@ async function pollUntilTerminal<V>(args: {
 }): Promise<V | T.BlockerVerdict | T.TimeoutVerdict> {
   let failures = 0;
   const started = args.dependencies.clock.now();
+  let atDeadline: (() => V | T.BlockerVerdict | T.TimeoutVerdict) | undefined;
+  const sleepWithinDeadline = (seconds: number): Promise<void> => {
+    if (args.options.timeout <= 0) return args.dependencies.clock.sleep(seconds);
+    const remaining =
+      args.options.timeout - (args.dependencies.clock.now() - started);
+    return args.dependencies.clock.sleep(Math.min(seconds, Math.max(remaining, 0)));
+  };
   while (true) {
+    if (
+      atDeadline !== undefined &&
+      deadlinePassed(started, args.options, args.dependencies.clock.now())
+    )
+      return atDeadline();
+    atDeadline = undefined;
     let result: StepResult<V>;
     try {
       result = await args.step();
@@ -389,24 +402,29 @@ async function pollUntilTerminal<V>(args: {
           retryInSeconds,
         })
       );
-      if (deadlinePassed(started, args.options, args.dependencies.clock.now()))
-        return args.stamp({
+      const timedOut = () =>
+        args.stamp({
           kind: "TIMEOUT",
           terminal: true,
           exitCode: 5,
           reason: { kind: "status-unavailable", failure: error.failure },
         });
-      await args.dependencies.clock.sleep(retryInSeconds);
+      if (deadlinePassed(started, args.options, args.dependencies.clock.now()))
+        return timedOut();
+      atDeadline = timedOut;
+      await sleepWithinDeadline(retryInSeconds);
       continue;
     }
     if (result.kind === "terminal") return result.verdict;
     if (result.kind === "sleep") {
-      if (
-        result.onDeadline !== undefined &&
-        deadlinePassed(started, args.options, args.dependencies.clock.now())
-      )
+      if (result.onDeadline === undefined) {
+        await args.dependencies.clock.sleep(result.seconds);
+        continue;
+      }
+      if (deadlinePassed(started, args.options, args.dependencies.clock.now()))
         return result.onDeadline();
-      await args.dependencies.clock.sleep(result.seconds);
+      atDeadline = result.onDeadline;
+      await sleepWithinDeadline(result.seconds);
     }
   }
 }

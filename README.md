@@ -23,4 +23,4 @@ Report a problem with `/me-feedback <what went wrong>`. It files a GitHub issue 
 
 ## Status
 
-Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 adds `arena`, `interrogate`, `architect`, `swarm` and `no-comments`. Phase 3 adds the script-backed and transcript-reading skills. Playbooks mention skills that arrive in later phases.
+Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`. Phase 3 adds the script-backed and transcript-reading skills. Playbooks mention skills that arrive in a later phase.

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import type * as T from "./types.ts";
 import { nonEmpty, parsePrNumber } from "./types.ts";
 export const REVIEW_THREADS_QUERY =
-  "\nquery ReviewThreads($owner: String!, $repo: String!, $pr: Int!) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      reviewThreads(first: 100) {\n        nodes {\n          id\n          isResolved\n          comments(first: 10) {\n            nodes {\n              body\n              createdAt\n              path\n              line\n              author { login }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
+  "\nquery ReviewThreads($owner: String!, $repo: String!, $pr: Int!, $after: String) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      reviewThreads(first: 100, after: $after) {\n        pageInfo { hasNextPage endCursor }\n        nodes {\n          id\n          isResolved\n          comments(first: 10) {\n            nodes {\n              body\n              createdAt\n              path\n              line\n              author { login }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_COMMIT_STATUS_QUERY =
   "\nquery PrCommitStatuses($owner: String!, $repo: String!, $pr: Int!) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      commits(last: 50) {\n        nodes {\n          commit {\n            oid\n            statusCheckRollup {\n              state\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_CHECK_ROLLUP_QUERY =
@@ -431,6 +431,34 @@ export function parsePullRequest(
     isDraft: object.isDraft,
   };
 }
+export async function collectReviewThreads(
+  fetchPage: (after: string | null) => Promise<unknown>
+): Promise<readonly T.ReviewThread[]> {
+  const nodes: unknown[] = [];
+  let after: string | null = null;
+  do {
+    const page = record(
+      at(await fetchPage(after), [
+        "data",
+        "repository",
+        "pullRequest",
+        "reviewThreads",
+      ]),
+      "reviewThreads"
+    );
+    nodes.push(...list(page.nodes, "reviewThreads.nodes"));
+    const info = record(page.pageInfo, "reviewThreads.pageInfo");
+    if (typeof info.hasNextPage !== "boolean")
+      missing("reviewThreads.pageInfo.hasNextPage", info.hasNextPage);
+    after = info.hasNextPage
+      ? string(info.endCursor, "reviewThreads.pageInfo.endCursor")
+      : null;
+  } while (after !== null);
+  return parseReviewThreads({
+    data: { repository: { pullRequest: { reviewThreads: { nodes } } } },
+  });
+}
+
 function graphqlArgs(
   query: string,
   context: T.PrContext
@@ -571,9 +599,11 @@ export class GhGitHubReader implements T.GitHubReader {
   async reviewThreads(
     context: T.PrContext
   ): Promise<readonly T.ReviewThread[]> {
-    return parseReviewThreads(
-      await runJson(graphqlArgs(REVIEW_THREADS_QUERY, context))
-    );
+    return collectReviewThreads(async (after) => {
+      const argv = graphqlArgs(REVIEW_THREADS_QUERY, context);
+      if (after !== null) argv.push("-f", `after=${after}`);
+      return runJson(argv);
+    });
   }
   async commitRollups(
     context: T.PrContext

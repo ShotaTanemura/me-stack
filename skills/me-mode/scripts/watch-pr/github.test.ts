@@ -5,6 +5,7 @@ import {
   mapRollupNode,
   orderStack,
   parsePullRequest,
+  collectReviewThreads,
   parseReviewThreads,
   resolveChecks,
   resolveContext,
@@ -189,6 +190,65 @@ describe("closed enum parsing", () => {
         rawValue: '"FUTURE_STATE"',
       });
     }
+  });
+});
+
+describe("review thread pagination", () => {
+  const thread = (id: string, resolved: boolean, body: string) => ({
+    id,
+    isResolved: resolved,
+    comments: {
+      nodes: [
+        {
+          body,
+          createdAt: "now",
+          path: null,
+          line: null,
+          author: { login: "bugbot" },
+        },
+      ],
+    },
+  });
+  const page = (
+    nodes: readonly unknown[],
+    hasNextPage: boolean,
+    endCursor: string | null
+  ) => ({
+    data: {
+      repository: {
+        pullRequest: {
+          reviewThreads: { pageInfo: { hasNextPage, endCursor }, nodes },
+        },
+      },
+    },
+  });
+
+  it("keeps unresolved threads from later pages and counts passes across all pages", async () => {
+    const pages = [
+      page(
+        [thread("one", false, "RUN_ID: run-1"), thread("old", true, "RUN_ID: run-3")],
+        true,
+        "cursor-1"
+      ),
+      page([thread("two", false, "RUN_ID: run-2")], false, null),
+    ];
+    const cursors: (string | null)[] = [];
+    const threads = await collectReviewThreads(async (after) => {
+      cursors.push(after);
+      return pages[cursors.length - 1];
+    });
+    expect(cursors).toEqual([null, "cursor-1"]);
+    expect(threads.map((item) => item.id)).toEqual(["one", "two"]);
+    expect(threads.map((item) => item.bugbotReviewPasses)).toEqual([3, 3]);
+  });
+
+  it("fails loudly on a missing pageInfo instead of stopping at one page", async () => {
+    const broken = {
+      data: {
+        repository: { pullRequest: { reviewThreads: { nodes: [] } } },
+      },
+    };
+    await expect(collectReviewThreads(async () => broken)).rejects.toThrow();
   });
 });
 

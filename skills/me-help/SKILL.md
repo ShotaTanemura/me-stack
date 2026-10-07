@@ -29,7 +29,7 @@ If the project has no `verify-*` skill or other app harness, agents have no scri
 
 The mode stays on only for the message that invokes it. Start each new task with `/me-mode`. The plugin's `reminder_hook` option adds a one-line reminder to every prompt so the mode keeps matching a fresh playbook. Turn it on in the plugin's settings. It is off by default.
 
-`/me-mode` already uses `me-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "me-agent"`.
+`/me-mode` already uses `me-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, spawn it with `subagent_type: "me-stack:me-agent"`.
 
 ## Pick a skill
 

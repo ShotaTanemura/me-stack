@@ -23,6 +23,6 @@ Report a problem with `/me-feedback <what went wrong>`. It files a GitHub issue 
 
 ## Status
 
-Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`. Phase 3 (scripts and transcripts): the dependency-free `watch-pr` and `orch` Bun tools, `recall`, `reflect`, `show-me-your-work`, `create-verification-skill`, `maintain-verification-skill`, `me-help`.
+Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`, `simplify`, `code-review`. Phase 3 (scripts and transcripts): the dependency-free `watch-pr` and `orch` Bun tools, `recall`, `reflect`, `show-me-your-work`, `create-verification-skill`, `maintain-verification-skill`, `me-help`.
 
 The scripts need `bun` on PATH. Not ported from pstack: `automate-me`, `setup-pstack`, `make-bot-ui`, the `benny` automation pack, and the guide pages.

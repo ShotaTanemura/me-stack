@@ -20,7 +20,8 @@ Remaining triggers:
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
 - Any prose surface → the **unslop** skill. Your reply is a prose surface. Write it per **Writing the reply**. Agent-facing prose also follows the **skill-creator** skill.
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
-- Before commit → the built-in `/simplify` skill.
+- Before commit → the **simplify** skill (`/me-stack:simplify`, not the built-in `/simplify`).
+- Asked to review a diff or PR → the **code-review** skill (`/me-stack:code-review`, not the built-in `/code-review`).
 - Before review → the **no-comments** skill (`/no-comments`).
 - Shipping UI / IDE / CLI → the matching driver skill. Use **run** for CLIs, TUIs, and servers, and **agent-browser** or **claude-in-chrome** for browser and web UIs. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow Bug fix step 1 exception.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
@@ -85,7 +86,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
+**Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `code-review`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
 **Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role. Use `opus` for prose and judgment and for the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Use `sonnet` for ordinary code delegates, explorers, and workers, including trivial mechanical edits. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 

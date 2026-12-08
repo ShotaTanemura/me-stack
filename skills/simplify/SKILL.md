@@ -9,7 +9,7 @@ Make the changed code smaller and more direct without changing behavior. Run it 
 
 ## Scope
 
-Use the caller's files or diff. Otherwise use the working tree against the branch's base. The base is the PR base from `gh pr view --json baseRefName`, else the upstream branch, else `main`. The diff is `git diff $(git merge-base HEAD <base>)` plus every file in `git ls-files --others --exclude-standard`, since a plain diff omits new files. Touch only lines in scope.
+Use the caller's files or diff. Otherwise use the working tree against the branch's base. The base is the PR base from `gh pr view --json baseRefName`, else origin's default branch from `git symbolic-ref --short refs/remotes/origin/HEAD`, else `main`. Never use the branch's own upstream, which for a pushed feature branch is `origin/<feature>` and makes the diff empty. The diff is `git diff $(git merge-base HEAD <base>)` plus every file in `git ls-files --others --exclude-standard`, since a plain diff omits new files. Touch only lines in scope.
 
 ## Steps
 

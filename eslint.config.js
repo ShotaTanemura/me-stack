@@ -31,7 +31,6 @@ export default tseslint.config(
     rules: { "@typescript-eslint/await-thenable": "off" },
   },
   {
-    // Async test doubles implement promise-returning interfaces without awaiting.
     files: ["**/*.test.ts", "**/*.test-helper.ts"],
     rules: { "@typescript-eslint/require-await": "off" },
   },

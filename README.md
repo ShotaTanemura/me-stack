@@ -47,15 +47,15 @@ To add the one-line me-mode reminder to every prompt, set `CLAUDE_PLUGIN_OPTION_
 
 ### CLAUDE_PLUGIN_ROOT on pi
 
-The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads it. The `bash` tool expands it in commands such as `bun ${CLAUDE_PLUGIN_ROOT}/skills/...`, and the extension replaces `${CLAUDE_PLUGIN_ROOT}` in `read` tool paths. Child agents inherit the variable.
+The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads it. The `bash` tool expands it in commands such as `bun ${CLAUDE_PLUGIN_ROOT}/skills/...`, and the extension replaces `${CLAUDE_PLUGIN_ROOT}` in `read` tool paths. Other tools, such as `edit`, `grep` and `find`, get the literal text. Child agents inherit the variable.
 
 ### Known gaps on pi
 
-- Only the `read` tool resolves `${CLAUDE_PLUGIN_ROOT}` in a path. Other tools, such as `edit`, `grep` and `find`, get the literal text.
 - `CLAUDE_PLUGIN_ROOT` is one variable for the whole pi process, so it names me-stack even when another Claude Code plugin loads in the same session.
 - `CLAUDE_PLUGIN_DATA`, `$ARGUMENTS`, plan mode, Monitor, ScheduleWakeup and background Bash notifications have no pi path yet. `bun run lint:skills` prints the full parity report.
 - `reflect`, `recall` and the worktree audit script read only Claude Code transcripts.
-- The reminder needs `sh` on PATH.
+- The reminder needs `sh` on PATH when it is on.
+- me-stack registers pi-claude-compat itself. Remove a separate pi-extensions install, or pi loads the tools twice.
 
 ## Status
 

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 
 import meStack from "./index.ts";
@@ -46,8 +46,10 @@ function fakePi() {
 }
 
 const env = { ...process.env };
-afterEach(() => {
+beforeEach(() => {
   process.env = { ...env };
+  delete process.env.PI_SUBAGENT;
+  delete process.env.CLAUDE_PLUGIN_OPTION_REMINDER_HOOK;
 });
 
 describe("CLAUDE_PLUGIN_ROOT", () => {
@@ -79,6 +81,18 @@ describe("CLAUDE_PLUGIN_ROOT", () => {
   });
 });
 
+test("the mechanics snapshot comes from the pinned pi-claude-compat", async () => {
+  const pkg = (await Bun.file(`${ROOT}/package.json`).json()) as {
+    dependencies: Record<string, string>;
+  };
+  const snapshot = (await Bun.file(
+    `${ROOT}/pi/mechanics.snapshot.json`,
+  ).json()) as { source: { sha: string } };
+  expect(pkg.dependencies["pi-claude-compat"]?.split("#")[1]).toBe(
+    snapshot.source.sha,
+  );
+});
+
 describe("reminder", () => {
   const prompt = { messageType: "user", prompt: "hi" };
 
@@ -96,7 +110,6 @@ describe("reminder", () => {
   });
 
   test("stays silent when the option is off", async () => {
-    delete process.env.CLAUDE_PLUGIN_OPTION_REMINDER_HOOK;
     expect(await fakePi().emit("before_agent_start", prompt)).toEqual([]);
   });
 

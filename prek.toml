@@ -22,5 +22,6 @@ hooks = [
   { id = "typecheck", name = "tsc", entry = "bun run typecheck", language = "system", pass_filenames = false, stages = ["pre-push"] },
   { id = "test", name = "bun test", entry = "bun test", language = "system", pass_filenames = false, stages = ["pre-push"] },
   { id = "knip", name = "knip", entry = "bun run knip", language = "system", pass_filenames = false, stages = ["pre-push"] },
+  { id = "lint-skills", name = "skill lint", entry = "bun run lint:skills", language = "system", pass_filenames = false, stages = ["pre-push"] },
   { id = "commitlint", name = "commitlint", entry = "bun run commitlint --edit", language = "system", stages = ["commit-msg"] },
 ]

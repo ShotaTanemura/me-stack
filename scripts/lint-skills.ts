@@ -41,7 +41,6 @@ type PiStatus = "full" | "partial" | "missing";
 interface Mechanic {
   name: string;
   status: PiStatus;
-  note?: string;
 }
 
 interface Snapshot {

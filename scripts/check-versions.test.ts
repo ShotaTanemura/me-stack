@@ -95,6 +95,24 @@ describe("check-versions", () => {
       }),
     );
     expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      "release-please-config.json does not list .claude-plugin/plugin.json with jsonpath $.version\n",
+    );
+  });
+
+  it("fails when the plugin.json entry points at another field", () => {
+    const result = check(
+      makeRepo({
+        "release-please-config.json": config({
+          ...pluginEntry,
+          jsonpath: "$.name",
+        }),
+      }),
+    );
+    expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      "release-please-config.json does not list .claude-plugin/plugin.json with jsonpath $.version\n",
+    );
   });
 
   it("fails when the config leaves plugin.json out of extra-files", () => {

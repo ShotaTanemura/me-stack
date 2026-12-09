@@ -87,15 +87,19 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
-**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role. Use the `judge` role for prose and judgment and for the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Use the `worker` role for ordinary code delegates, explorers, and workers, including trivial mechanical edits. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
+**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role from the model roles table below. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 
 **Model roles.** Skills name a role, never a model. Pass the role as the `Agent` call's `model`. When the `model` parameter lists only Claude model names, as in Claude Code, pass the Claude model from this table. When the runtime accepts role names, as pi does, pass the role name.
 
+<!-- vale Roles.ClaudeModelNames = NO -->
+
 | Role | Use it for | Claude model |
 | --- | --- | --- |
-| `judge` | Prose, judgment, and the hardest code changes | `opus` |
-| `worker` | Ordinary code delegates, runners, explorers, and trivial mechanical edits | `sonnet` |
+| `judge` | Prose and judgment, and the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter | `opus` |
+| `worker` | Ordinary code delegates, explorers, and workers, including trivial mechanical edits | `sonnet` |
 | `scout` | Read-only fact finding | `haiku` |
+
+<!-- vale Roles.ClaudeModelNames = YES -->
 
 You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is a fresh subagent given a different approach prompt. Agreement is high-signal.
 

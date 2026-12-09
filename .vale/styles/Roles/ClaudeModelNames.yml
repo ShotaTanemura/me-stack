@@ -1,0 +1,11 @@
+extends: existence
+message: "ADR 0003: name the model role, not the Claude model '%s'."
+level: error
+# Raw, because skills wrote model names in code spans, which other scopes skip.
+scope: raw
+ignorecase: true
+tokens:
+  - opus
+  - sonnet
+  - haiku
+  - fable

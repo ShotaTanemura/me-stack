@@ -191,7 +191,8 @@ export async function listSessions(
   for (const c of recent) {
     if (result.length >= options.limit) break;
     const cwd = await readCwd(c.file);
-    if (wanted !== undefined && cwd !== wanted) continue;
+    if (wanted !== undefined && c.kind === "session" && cwd !== wanted)
+      continue;
     if (
       options.mentionsPath !== undefined &&
       !(await mentions(c.file, options.mentionsPath))

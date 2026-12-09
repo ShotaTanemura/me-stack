@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
 const SCRIPT = join(import.meta.dirname, "worktree-audit.sh");
 const dirs: string[] = [];
@@ -76,7 +76,8 @@ function audit(
     slug: repo.replace(/[^A-Za-z0-9]/g, "-"),
     wt: (n) => join(root, "wts", n),
   });
-  const result = Bun.spawnSync(["bash", SCRIPT, repo], {
+  const result = Bun.spawnSync(["bash", relative(root, SCRIPT), repo], {
+    cwd: root,
     env: {
       ...process.env,
       HOME: home,
@@ -126,7 +127,7 @@ describe("worktree-audit LAST_CHAT", () => {
         );
         put(
           join(project, "c", "subagents", "agent-9.jsonl"),
-          `${JSON.stringify({ cwd: repo, x: JSON.stringify({ p: wt("wt-3") }) })}\n`,
+          `${JSON.stringify({ cwd: wt("wt-3"), x: JSON.stringify({ p: wt("wt-3") }) })}\n`,
           new Date("2022-07-08T12:00:00Z"),
         );
         put(

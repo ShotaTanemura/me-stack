@@ -1,5 +1,11 @@
 #!/usr/bin/env bun
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -39,7 +45,7 @@ export interface RunResult {
 }
 
 // Claude Code reads the prompt from stdin so that the variadic --allowedTools
-// cannot swallow it. A dollar-bounded budget caps a runaway run.
+// cannot swallow it.
 export function invocation(
   runtime: Runtime,
   scenario: Scenario,
@@ -80,24 +86,30 @@ async function execute(
   cwd: string,
   options: Options,
 ): Promise<string | undefined> {
-  const child = Bun.spawn([...argv], {
-    cwd,
-    env: options.env,
-    stdin: stdin === undefined ? "ignore" : new Blob([stdin]),
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  // stderr goes to a file, not a pipe: a grandchild that outlives a killed
+  // child would hold a pipe open and block the read past the timeout.
+  const stderrFile = `${cwd}.stderr`;
+  let child: ReturnType<typeof Bun.spawn>;
+  try {
+    child = Bun.spawn([...argv], {
+      cwd,
+      env: options.env,
+      stdin: stdin === undefined ? "ignore" : new Blob([stdin]),
+      stdout: "ignore",
+      stderr: Bun.file(stderrFile),
+    });
+  } catch (error) {
+    return `could not start ${argv[0]}: ${(error as Error).message}`;
+  }
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
     child.kill();
   }, options.timeoutMs);
-  const [stderr] = await Promise.all([
-    new Response(child.stderr).text(),
-    new Response(child.stdout).text(),
-  ]);
   const code = await child.exited;
   clearTimeout(timer);
+  const stderr = existsSync(stderrFile) ? readFileSync(stderrFile, "utf8") : "";
+  rmSync(stderrFile, { force: true });
   if (timedOut) return `timed out after ${options.timeoutMs} ms`;
   if (code !== 0)
     return `exit ${code}: ${stderr.trim().split("\n").at(-1) ?? ""}`;
@@ -151,7 +163,7 @@ async function runOne(
     if (typeof events === "string") {
       return { scenario: scenario.id, runtime, failures: [events] };
     }
-    const outcome = normalize(events);
+    const outcome = normalize(events, runtime);
     return {
       scenario: scenario.id,
       runtime,
@@ -223,6 +235,9 @@ if (import.meta.main) {
       },
       strict: true,
     });
+    if (!(Number(values.timeout) > 0)) {
+      throw new Error("--timeout must be a positive number of seconds");
+    }
     const ids = pick(
       values.scenario,
       SCENARIOS.map((s) => s.id),

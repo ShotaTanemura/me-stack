@@ -3,13 +3,11 @@ export type Runtime = (typeof RUNTIMES)[number];
 
 export type ModelRole = "judge" | "worker" | "scout";
 
-// Every field is runtime-neutral. tools holds lowercase tool names, and
-// {runtime} in resultContains becomes the runtime that ran the scenario.
 export interface Expectation {
   readonly skillLoaded?: string;
   readonly tools?: readonly string[];
   readonly subagentRole?: ModelRole;
-  readonly resultContains?: string;
+  readonly resultContains?: (runtime: Runtime) => string;
   readonly marker: string;
 }
 
@@ -45,7 +43,7 @@ export const SCENARIOS: readonly Scenario[] = [
     prompt: `Run this command with the bash tool, unchanged: bun ${TRANSCRIPTS} --help\nIf its output starts with Usage, reply with exactly SMOKE-ROOT-OK and nothing else.`,
     expect: {
       tools: ["bash"],
-      resultContains: "Usage: transcripts",
+      resultContains: () => "Usage: transcripts",
       marker: "SMOKE-ROOT-OK",
     },
   },
@@ -54,7 +52,7 @@ export const SCENARIOS: readonly Scenario[] = [
     prompt: `Run this command with the bash tool, unchanged: bun ${TRANSCRIPTS} list --cwd "$PWD" --limit 5\nIf its output lists a session, reply with exactly SMOKE-OWN-OK and nothing else.`,
     expect: {
       tools: ["bash"],
-      resultContains: '"runtime":"{runtime}"',
+      resultContains: (runtime) => `"runtime":"${runtime}"`,
       marker: "SMOKE-OWN-OK",
     },
   },

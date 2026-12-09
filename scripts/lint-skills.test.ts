@@ -401,6 +401,25 @@ describe("parity gate", () => {
     expect(code).toBe(1);
   });
 
+  it("lists a duplicated mechanic as covered once", () => {
+    const { out } = lint(
+      makeRepo({
+        ...glue,
+        "pi/covered.json": covers("transcripts", "transcripts"),
+      }),
+    );
+    expect(gateLines(out).filter((l) => l.startsWith("covered:"))).toEqual([
+      "covered: transcripts by pi/glue.ts, test pi/glue.test.ts",
+    ]);
+  });
+
+  it("fails an explicit --covered path that does not exist", () => {
+    const root = makeRepo({ "skills/a/SKILL.md": skill("a") });
+    const { code, out } = lint(root, "--covered", join(root, "nope.json"));
+    expect(out).toContain(`error: ${join(root, "nope.json")}: no such file`);
+    expect(code).toBe(1);
+  });
+
   it("prints a partial mechanic with its gap note and passes", () => {
     const { code, out } = lint(
       makeRepo({

@@ -1,7 +1,3 @@
-// Stands in for `claude -p` in tests. It reads the prompt from stdin, picks a
-// scripted run by the SMOKE marker in it, and writes the session file that
-// Claude Code would leave under ~/.claude/projects. FAKE_CLAUDE_FAULT breaks
-// one thing so the runner's failure reporting can be exercised.
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";

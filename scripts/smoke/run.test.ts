@@ -184,6 +184,18 @@ describe("runSmoke with a fake claude and a real pi on a fake model", () => {
     expect(lines[1]).toBe("  timed out after 200 ms");
   });
 
+  it("reports a runtime that is not installed and still finishes the run", async () => {
+    const { ok, lines } = await smoke({
+      ...harness(),
+      piBin: "/nonexistent/pi",
+      scenarios: SCENARIOS.slice(0, 1),
+    });
+    expect(lines[0]).toBe("PASS skill-loads claude");
+    expect(lines).toContain("FAIL skill-loads pi");
+    expect(lines.at(-1)).toBe("smoke: 1 of 2 runs passed");
+    expect(ok).toBe(false);
+  });
+
   it("prints the commands of a dry run and starts nothing", async () => {
     const options = harness();
     const { ok, lines } = await smoke({
@@ -227,6 +239,14 @@ describe("command line", () => {
     expect(result.exitCode).toBe(0);
   });
 
+  it("rejects a timeout that is not a positive number", () => {
+    const result = run("--timeout", "abc");
+    expect(result.stderr.toString()).toBe(
+      "smoke: --timeout must be a positive number of seconds\n",
+    );
+    expect(result.exitCode).toBe(2);
+  });
+
   it("rejects an unknown scenario", () => {
     const result = run("--scenario", "nope");
     expect(result.stderr.toString()).toBe(
@@ -254,14 +274,14 @@ describe("normalize and check", () => {
   ];
 
   it("folds Claude and pi spellings into one outcome", () => {
-    expect(normalize(claude)).toEqual({
+    expect(normalize(claude, "claude")).toEqual({
       tools: ["agent", "skill"],
       skills: ["me-mode"],
       subagentRoles: ["worker"],
       toolResults: ["child"],
       answer: "SMOKE-WORKER-OK",
     });
-    expect(normalize(pi)).toEqual({
+    expect(normalize(pi, "pi")).toEqual({
       tools: ["agent", "read"],
       skills: ["me-mode"],
       subagentRoles: ["worker"],
@@ -270,15 +290,37 @@ describe("normalize and check", () => {
     });
   });
 
+  it("does not count a plain read of SKILL.md as a skill load on Claude Code", () => {
+    const events: TranscriptEvent[] = [
+      {
+        role: "tool_call",
+        tool: "Read",
+        text: '{"file_path":"/x/skills/me-mode/SKILL.md"}',
+      },
+    ];
+    expect(normalize(events, "claude").skills).toEqual([]);
+  });
+
+  it("reads a full model id as its role", () => {
+    const events: TranscriptEvent[] = [
+      {
+        role: "tool_call",
+        tool: "Agent",
+        text: '{"model":"claude-sonnet-4-5"}',
+      },
+    ];
+    expect(normalize(events, "claude").subagentRoles).toEqual(["worker"]);
+  });
+
   it("names every missed assertion", () => {
-    const outcome = normalize([{ role: "assistant", text: "hello" }]);
+    const outcome = normalize([{ role: "assistant", text: "hello" }], "pi");
     expect(
       check(
         {
           skillLoaded: "me-mode",
           tools: ["bash"],
           subagentRole: "judge",
-          resultContains: '"runtime":"{runtime}"',
+          resultContains: (runtime) => `"runtime":"${runtime}"`,
           marker: "SMOKE-X-OK",
         },
         outcome,

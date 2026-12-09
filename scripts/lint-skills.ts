@@ -291,7 +291,9 @@ function parityGate(
     const row = rows.find((r) => r.mechanic === mechanic);
     if (seen.has(mechanic)) {
       errors.push(`"${mechanic}" has more than one coverage entry`);
-    } else if (row === undefined) {
+      continue;
+    }
+    if (row === undefined) {
       errors.push(
         `stale coverage: "${mechanic}" is not in the mechanics snapshot`,
       );
@@ -412,6 +414,8 @@ function main(): number {
   try {
     if (existsSync(coveredPath)) {
       covered = parseCoverage(readFileSync(coveredPath, "utf8"));
+    } else if (values.covered !== undefined) {
+      throw new Error("no such file");
     }
   } catch (error) {
     console.log(`error: ${coveredPath}: ${(error as Error).message}`);

@@ -1,7 +1,3 @@
-// A scripted OpenAI-compatible chat endpoint. pi talks to it in place of a real
-// model: it reads the SMOKE marker in the first user message and answers each
-// request with the next scripted tool call, so the real pi, the real extension
-// and the real tools run with no model behind them.
 type Message = { role: string; content?: unknown };
 
 function chunk(delta: object, finish: string | null): string {

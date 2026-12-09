@@ -16,14 +16,15 @@ export interface Outcome {
 
 // Claude Code passes the model that ADR 0003 maps a role to, and pi accepts
 // either spelling, so both fold into one role name.
-const ROLE_OF: Record<string, ModelRole> = {
-  judge: "judge",
-  opus: "judge",
-  worker: "worker",
-  sonnet: "worker",
-  scout: "scout",
-  haiku: "scout",
-};
+const ROLE_OF: [RegExp, ModelRole][] = [
+  [/judge|opus/, "judge"],
+  [/worker|sonnet/, "worker"],
+  [/scout|haiku/, "scout"],
+];
+
+function roleOf(model: string): string {
+  return ROLE_OF.find(([pattern]) => pattern.test(model))?.[1] ?? model;
+}
 
 function input(event: TranscriptEvent): Record<string, unknown> {
   try {
@@ -36,13 +37,15 @@ function input(event: TranscriptEvent): Record<string, unknown> {
   }
 }
 
-function skillOf(event: TranscriptEvent): string | undefined {
+function skillOf(event: TranscriptEvent, runtime: Runtime): string | undefined {
   const args = input(event);
   const tool = event.tool?.toLowerCase();
   if (tool === "skill" && typeof args.skill === "string") {
     return args.skill.split(":").at(-1);
   }
-  if (tool === "read") {
+  // pi has no Skill tool until a skill loads, so reading SKILL.md is how it
+  // loads one. On Claude Code a plain read must not count.
+  if (runtime === "pi" && tool === "read") {
     const path = args.file_path ?? args.path;
     if (typeof path === "string") {
       return /skills\/([^/]+)\/SKILL\.md$/.exec(path)?.[1];
@@ -51,19 +54,22 @@ function skillOf(event: TranscriptEvent): string | undefined {
   return undefined;
 }
 
-export function normalize(events: readonly TranscriptEvent[]): Outcome {
+export function normalize(
+  events: readonly TranscriptEvent[],
+  runtime: Runtime,
+): Outcome {
   const calls = events.filter((event) => event.role === "tool_call");
   const answers = events.filter((event) => event.role === "assistant");
   return {
     tools: [...new Set(calls.map((e) => (e.tool ?? "").toLowerCase()))].sort(),
-    skills: calls.map(skillOf).filter((name) => name !== undefined),
+    skills: calls
+      .map((e) => skillOf(e, runtime))
+      .filter((name) => name !== undefined),
     subagentRoles: calls
       .filter((e) => ["agent", "task"].includes((e.tool ?? "").toLowerCase()))
       .map((e) => {
         const model = input(e).model;
-        return typeof model === "string"
-          ? (ROLE_OF[model] ?? model)
-          : "no model";
+        return typeof model === "string" ? roleOf(model) : "no model";
       }),
     toolResults: events
       .filter((event) => event.role === "tool_result")
@@ -99,7 +105,7 @@ export function check(
     );
   }
   if (resultContains !== undefined) {
-    const wanted = resultContains.replaceAll("{runtime}", runtime);
+    const wanted = resultContains(runtime);
     if (!outcome.toolResults.some((text) => text.includes(wanted))) {
       failures.push(`no tool result contains ${wanted}`);
     }

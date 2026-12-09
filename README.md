@@ -109,6 +109,8 @@ The dry run prints each command and starts nothing. A full run is eight short pr
 
 The reminder option has no scenario. Claude Code has no confirmed way to set a plugin option for one headless run, and `pi/index.test.ts` already tests the pi side.
 
+A small model can skip a step and fail a scenario that the runtime handles fine. Rerun that scenario with `--scenario <id>`, or pass a larger `--claude-model` or `--pi-model`, before you read a failure as a parity gap.
+
 Whether `${CLAUDE_PLUGIN_ROOT}` expands in a Claude Code bash call is unconfirmed. If `plugin-root` and `own-session` fail only on `claude`, check that first.
 
 ## Status

@@ -283,7 +283,7 @@ describe("parity report", () => {
       }),
     );
     expect(out.split("\n")).toContain(
-      "model roles                    partial    1      skills/roles/SKILL.md",
+      "model roles                    full       1      skills/roles/SKILL.md",
     );
   });
 

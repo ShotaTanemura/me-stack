@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "ShotaTanemura/pi-extensions",
-    "pullRequest": 4,
-    "sha": "f83fea61e34a3b89b9e7604cab27fa19af0c5615acfd08d9a0326c196a3d22f3",
+    "pullRequest": 8,
+    "sha": "79a5392c23e0d17359eac5eecb9af01f505ebf1bb4c23d4212574c922c2cf8dd",
     "command": "bun run mechanics"
   },
   "mechanics": [
@@ -12,8 +12,8 @@
     },
     {
       "name": "Agent model",
-      "status": "partial",
-      "note": "opus, sonnet and haiku map to one configured model each; other values must be provider/model ids"
+      "status": "full",
+      "note": "judge, worker and scout (aliases opus, sonnet, haiku) pick from a configured model list; other values must be provider/model ids"
     },
     {
       "name": "Agent run_in_background",
@@ -25,17 +25,18 @@
     },
     {
       "name": "Agent resume and SendMessage",
-      "status": "missing"
+      "status": "partial",
+      "note": "every Agent result and /agents show an id, and SendMessage resumes a finished agent on its pi session, definition and model; a message to a running agent returns an error because the child runs in print mode with stdin closed, so steering would need a move to pi RPC mode"
     },
     {
       "name": "nested agents",
       "status": "missing",
-      "note": "child processes run without the Agent tool"
+      "note": "child processes run without the Agent and SendMessage tools"
     },
     {
       "name": "plugin agents discovery",
-      "status": "missing",
-      "note": "only ~/.pi/agent/agents and the trusted project's .pi/agents are scanned"
+      "status": "partial",
+      "note": "loads agents/*.md of each plugin that owns a loaded skill; a plugin with no skills is not found"
     },
     {
       "name": "AskUserQuestion",
@@ -49,15 +50,17 @@
     {
       "name": "Skill tool",
       "status": "partial",
-      "note": "loads SKILL.md and resolves plugin:name, but takes no arguments"
+      "note": "loads SKILL.md, resolves plugin:name, and appends args after the body without substituting $ARGUMENTS"
     },
     {
       "name": "disable-model-invocation",
-      "status": "missing"
+      "status": "full",
+      "note": "pi omits the skill from the system prompt; the Skill tool refuses it, and /skill:name still runs it"
     },
     {
       "name": "argument-hint",
-      "status": "missing"
+      "status": "partial",
+      "note": "accepted and ignored; pi's command list has no hint field for skills"
     },
     {
       "name": "$ARGUMENTS",
@@ -69,8 +72,8 @@
     },
     {
       "name": "model roles",
-      "status": "partial",
-      "note": "three fixed roles, one model each, no vendor lists or rotation"
+      "status": "full",
+      "note": "judge, worker and scout each map to an ordered provider/model list; spawns of one role rotate through it per session, skipping unavailable models"
     },
     {
       "name": "hooks",

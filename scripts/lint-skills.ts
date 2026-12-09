@@ -190,12 +190,12 @@ function checkFrontmatter(
 
 const LINK_PATTERNS = [
   /!?\[[^\]]*\]\(\s*<?([^)\s>]+)/g,
-  /^\s*\[[^\]]+\]:\s*<?(\S+)/gm,
+  /^\s*\[[^\]^]+\]:\s*<?([^\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*$/gm,
 ];
 
 function checkLinks(root: string, { file, text }: SourceFile): Finding[] {
   const prose = text
-    .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
+    .replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1/gm, "")
     .replace(/`[^`\n]*`/g, "");
   const findings: Finding[] = [];
   for (const pattern of LINK_PATTERNS) {
@@ -296,7 +296,7 @@ function formatReport(rows: ParityRow[], perFile: boolean): string {
 function main(): number {
   const { values } = parseArgs({
     options: {
-      root: { type: "string", default: process.cwd() },
+      root: { type: "string", default: dirname(import.meta.dirname) },
       mechanics: {
         type: "string",
         default: join(

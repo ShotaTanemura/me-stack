@@ -17,10 +17,13 @@ function makeRepo(files: Record<string, string>): string {
 }
 
 function lint(root: string, ...args: string[]) {
-  const result = Bun.spawnSync(["bun", SCRIPT, "--root", root, ...args], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const result = Bun.spawnSync(
+    [process.execPath, SCRIPT, "--root", root, ...args],
+    {
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
   return {
     code: result.exitCode,
     out: result.stdout.toString(),
@@ -188,6 +191,27 @@ describe("link checks", () => {
           "```md",
           "[fenced](nowhere.md)",
           "```",
+        ].join("\n"),
+      ),
+    });
+    const { code, out } = lint(root);
+    expect(specLines(out)).toEqual(["spec errors: 0"]);
+    expect(code).toBe(0);
+  });
+
+  it("ignores links in indented fences and footnote or label lines", () => {
+    const root = makeRepo({
+      "skills/nest/SKILL.md": skill(
+        "nest",
+        [
+          "1. Step",
+          "",
+          "   ```md",
+          "   [ex](nowhere.md)",
+          "   ```",
+          "",
+          "[^1]: Measured on M2.",
+          "[Direct]: a claim",
         ].join("\n"),
       ),
     });

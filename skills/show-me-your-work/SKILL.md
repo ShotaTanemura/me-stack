@@ -53,7 +53,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript at `~/.claude/projects/<slug>/<session-id>.jsonl`, where `<slug>` is the workspace's absolute path with every non-alphanumeric character replaced by `-`. Subagent logs sit in `<session-id>/subagents/` next to it. Don't glob across `~/.claude/projects/*/`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+At the end of the run, before handing back, check the log told the truth. Read this run's transcript with `bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts read <session>`, found through `bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts list --cwd <workspace>` (Claude Code and pi sessions, newest first). Claude Code subagent logs appear when `list` gets `--subagents`. Never run `list` without `--cwd`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.

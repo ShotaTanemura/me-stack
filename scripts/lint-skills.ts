@@ -62,6 +62,7 @@ const DETECTORS: Detector[] = [
     content: [
       /\bmodel: ?`?"?(opus|sonnet|haiku)\b/,
       /\b(opus|sonnet|haiku)`? model\b/,
+      /`(judge|worker|scout)`/,
     ],
   },
   { mechanic: "Agent run_in_background", content: [/run_in_background/] },
@@ -92,7 +93,7 @@ const DETECTORS: Detector[] = [
     mechanic: "plan mode",
     content: [/\bplan mode\b/i, /\b(Enter|Exit)PlanMode\b/],
   },
-  { mechanic: "model roles", content: [/`(judge|worker|scout)` roles?\b/] },
+  { mechanic: "model roles", content: [/`(judge|worker|scout)`/] },
   {
     mechanic: "hooks",
     content: [/hooks\.json/, /\bUserPromptSubmit\b/],

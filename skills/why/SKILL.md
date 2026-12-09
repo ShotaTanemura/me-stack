@@ -9,7 +9,7 @@ Investigate the motivation and intent behind code.
 
 Companion to the `how` skill. `how` answers what the code does and how it works. `why` answers what forces led to its shape.
 
-Each spawn below names its model role. Pass it as the `model` on every `Agent` call. The **me-mode** skill's model roles table maps each role to a model.
+Each spawn below names its model role. On every `Agent` call, pass the `model` that the **me-mode** skill's model roles table gives for that role.
 
 ## Operating Posture
 

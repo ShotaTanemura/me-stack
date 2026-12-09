@@ -89,7 +89,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role from the model roles table below. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 
-**Model roles.** Skills name a role, never a model. Pass the role as the `Agent` call's `model`. When the `model` parameter lists only Claude model names, as in Claude Code, pass the Claude model from this table. When the runtime accepts role names, as pi does, pass the role name.
+**Model roles.** Skills name a role, never a model. Every `Agent` call passes a `model` for its role. When the `model` parameter lists only Claude model names, as in Claude Code, pass the Claude model from this table. When the runtime accepts role names, pass the role name.
 
 <!-- vale Roles.ClaudeModelNames = NO -->
 

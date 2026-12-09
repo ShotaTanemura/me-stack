@@ -12,4 +12,4 @@ Panels such as arena, interrogate and swarm mix vendors on pi by rotating throug
 
 ## Considered Options
 
-ADR 0002 wrote Claude models into each skill, with Opus for judgment and Sonnet for runners, explorers and workers. It dropped pstack's setup skill, which mapped a model to each role, because three Claude models and one owner did not justify a configuration layer. Running on pi brought vendor choice back, and vendor choice needs a mapping per runtime. A role name keeps that mapping out of the skills, so a skill reads the same on both runtimes.
+The deleted ADR 0002 wrote Claude models into each skill, with Opus for judgment and Sonnet for runners, explorers and workers. It dropped pstack's setup skill, which mapped a model to each role, because three Claude models and one owner did not justify a configuration layer. Running on pi brought vendor choice back, and vendor choice needs a mapping per runtime. A role name keeps that mapping out of the skills, so a skill reads the same on both runtimes.

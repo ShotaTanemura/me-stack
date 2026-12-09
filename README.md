@@ -117,13 +117,13 @@ Whether `${CLAUDE_PLUGIN_ROOT}` expands in a Claude Code bash call is unconfirme
 
 Releases come from [release-please](https://github.com/googleapis/release-please). It reads the Conventional Commit messages on `main` and keeps one open release PR. Merging that PR bumps the version, updates `CHANGELOG.md`, tags the merge commit and creates a GitHub release.
 
-The version lives in `package.json` and `.claude-plugin/plugin.json`. The release PR changes both together. `bun run lint:versions` fails when they differ, or when `release-please-config.json` stops listing a file that carries a version.
+The version lives in `package.json` and `.claude-plugin/plugin.json`. The release PR changes both together. `bun run lint:versions` fails when they or the release manifest differ, or when `release-please-config.json` stops listing `.claude-plugin/plugin.json`.
 
 A `feat` commit bumps the minor number and a `fix` commit bumps the patch number. The version is 0.x and the config sets `bump-minor-pre-major`, so a breaking change (`!` after the type, or a `BREAKING CHANGE:` footer) also bumps the minor number, not the major one. The changelog lists `feat`, `fix`, `perf`, `revert` and `docs` commits. Other types, such as `refactor`, `test`, `ci` and `chore`, stay out of it.
 
-To release, review the open release PR and merge it. Edit the PR's changelog text first if a line reads badly. To skip a release, leave the PR open. The next merge to `main` updates it.
+To release, review the open release PR and merge it. To skip a release, leave the PR open. The next merge to `main` updates it.
 
-The workflow needs the repository setting that lets GitHub Actions create pull requests. Turn on "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. GitHub does not start other workflows for a PR that `GITHUB_TOKEN` opens, so CI does not run on the release PR. It only changes version fields and the changelog, and `bun run lint:versions` already ran on the commit that produced them.
+The workflow needs the repository setting that lets GitHub Actions create pull requests. Turn on "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. GitHub does not start other workflows for a PR that `GITHUB_TOKEN` opens, so CI does not run on the release PR. The first check of the release commit is the CI run on `main` after the merge. If `main` requires CI checks on pull requests, the release PR needs a token that can start workflows.
 
 Each release carries a tag such as `v0.2.0`. Pin pi to a release by adding the tag to the install source.
 

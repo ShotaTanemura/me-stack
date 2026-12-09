@@ -145,7 +145,8 @@ async function prefix(file: string): Promise<string> {
 }
 
 async function readCwd(file: string): Promise<string | undefined> {
-  const lines = createInterface({ input: createReadStream(file) });
+  const stream = createReadStream(file);
+  const lines = createInterface({ input: stream });
   try {
     for await (const line of lines) {
       try {
@@ -159,6 +160,7 @@ async function readCwd(file: string): Promise<string | undefined> {
     return undefined;
   } finally {
     lines.close();
+    stream.destroy();
   }
 }
 

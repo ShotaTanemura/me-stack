@@ -62,7 +62,7 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r wt
 		'.[] | select(.headRefName==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	last="-"; last_ts=0
+	last="-"
 	last_ts=$(bun "$transcripts" list --cwd "$main_wt" --mentions-path "$wt" --subagents --limit 1 2>/dev/null \
 		| jq -r '.modified | fromdateiso8601' 2>/dev/null)
 	if [ -n "$last_ts" ]; then

@@ -1,0 +1,28 @@
+{
+  "name": "me-stack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fmt": "bun fmt --no-script \"**/*.{ts,mjs,js,json,yml,toml}\"",
+    "fmt:check": "bun fmt --no-script --check \"**/*.{ts,mjs,js,json,yml,toml}\"",
+    "lint": "eslint .",
+    "commitlint": "commitlint",
+    "test": "bun test",
+    "knip": "knip",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "@types/bun": "^1.4.4",
+    "@types/node": "^24.0.0",
+    "eslint": "10.16.0",
+    "knip": "6.52.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "8.74.0"
+  },
+  "packageManager": "bun@1.4.4"
+}

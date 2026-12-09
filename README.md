@@ -119,19 +119,11 @@ Releases come from [release-please](https://github.com/googleapis/release-please
 
 The version lives in `package.json` and `.claude-plugin/plugin.json`. The release PR changes both together. `bun run lint:versions` fails when they differ, or when `release-please-config.json` stops listing a file that carries a version.
 
-The version is 0.x and the config sets `bump-minor-pre-major`, so a breaking change bumps the minor number, not the major one.
-
-| Commit type | Effect |
-| --- | --- |
-| `feat` | Minor bump, listed under Features |
-| `fix` | Patch bump, listed under Bug fixes |
-| `!` after the type, or a `BREAKING CHANGE:` footer | Minor bump while the version is below 1.0.0 |
-| `perf`, `revert`, `docs` | Listed in the changelog when a release happens, and do not start one alone |
-| `refactor`, `test`, `build`, `ci`, `chore`, `style` | Left out of the changelog |
+A `feat` commit bumps the minor number and a `fix` commit bumps the patch number. The version is 0.x and the config sets `bump-minor-pre-major`, so a breaking change (`!` after the type, or a `BREAKING CHANGE:` footer) also bumps the minor number, not the major one. The changelog lists `feat`, `fix`, `perf`, `revert` and `docs` commits. Other types, such as `refactor`, `test`, `ci` and `chore`, stay out of it.
 
 To release, review the open release PR and merge it. Edit the PR's changelog text first if a line reads badly. To skip a release, leave the PR open. The next merge to `main` updates it.
 
-The workflow needs the repository setting that lets GitHub Actions create pull requests. Turn on "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General.
+The workflow needs the repository setting that lets GitHub Actions create pull requests. Turn on "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General. GitHub does not start other workflows for a PR that `GITHUB_TOKEN` opens, so CI does not run on the release PR. It only changes version fields and the changelog, and `bun run lint:versions` already ran on the commit that produced them.
 
 Each release carries a tag such as `v0.2.0`. Pin pi to a release by adding the tag to the install source.
 

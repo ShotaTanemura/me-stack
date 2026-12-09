@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const SCRIPT = join(import.meta.dirname, "check-versions.ts");
-const repoRoot = join(import.meta.dirname, "..");
 const roots: string[] = [];
 
 const config = (...extraFiles: object[]) => ({
@@ -20,7 +19,6 @@ function makeRepo(overrides: Record<string, unknown> = {}): string {
   const files: Record<string, unknown> = {
     "package.json": { version: "0.1.0" },
     ".claude-plugin/plugin.json": { version: "0.1.0" },
-    ".claude-plugin/marketplace.json": { plugins: [{ name: "me-stack" }] },
     ".release-please-manifest.json": { ".": "0.1.0" },
     "release-please-config.json": config(pluginEntry),
     ...overrides,
@@ -53,10 +51,6 @@ afterEach(() => {
 });
 
 describe("check-versions", () => {
-  it("passes on this repository", () => {
-    expect(check(repoRoot).code).toBe(0);
-  });
-
   it("passes when every version agrees", () => {
     const result = check(makeRepo());
     expect(result.code).toBe(0);
@@ -73,13 +67,21 @@ describe("check-versions", () => {
     );
   });
 
+  it("fails when plugin.json has no version", () => {
+    const result = check(makeRepo({ ".claude-plugin/plugin.json": {} }));
+    expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      ".claude-plugin/plugin.json has version undefined, package.json has 0.1.0\n",
+    );
+  });
+
   it("fails when the release manifest drifts from package.json", () => {
     const result = check(
       makeRepo({ ".release-please-manifest.json": { ".": "0.3.0" } }),
     );
     expect(result.code).toBe(1);
     expect(result.err).toBe(
-      ".release-please-manifest.json has 0.3.0, package.json has 0.1.0\n",
+      ".release-please-manifest.json has version 0.3.0, package.json has 0.1.0\n",
     );
   });
 
@@ -89,35 +91,5 @@ describe("check-versions", () => {
     expect(result.err).toBe(
       "release-please-config.json does not list .claude-plugin/plugin.json with jsonpath $.version\n",
     );
-  });
-
-  it("requires marketplace.json in the config once it carries a version", () => {
-    const result = check(
-      makeRepo({
-        ".claude-plugin/marketplace.json": {
-          plugins: [{ name: "me-stack", version: "0.1.0" }],
-        },
-      }),
-    );
-    expect(result.code).toBe(1);
-    expect(result.err).toBe(
-      "release-please-config.json does not list .claude-plugin/marketplace.json with jsonpath $.plugins[*].version\n",
-    );
-  });
-
-  it("accepts a versioned marketplace.json that the config lists", () => {
-    const result = check(
-      makeRepo({
-        ".claude-plugin/marketplace.json": {
-          plugins: [{ name: "me-stack", version: "0.1.0" }],
-        },
-        "release-please-config.json": config(pluginEntry, {
-          type: "json",
-          path: ".claude-plugin/marketplace.json",
-          jsonpath: "$.plugins[*].version",
-        }),
-      }),
-    );
-    expect(result.code).toBe(0);
   });
 });

@@ -26,11 +26,16 @@ for (const [path, version] of [
 
 const config = read("release-please-config.json") as {
   packages?: {
-    "."?: { "extra-files"?: { path?: string; jsonpath?: string }[] };
+    "."?: {
+      "extra-files"?: { type?: string; path?: string; jsonpath?: string }[];
+    };
   };
 };
 const listed = config.packages?.["."]?.["extra-files"]?.some(
-  (file) => file.path === pluginPath && file.jsonpath === "$.version",
+  (file) =>
+    file.type === "json" &&
+    file.path === pluginPath &&
+    file.jsonpath === "$.version",
 );
 if (!listed) {
   errors.push(

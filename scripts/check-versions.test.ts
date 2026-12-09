@@ -85,6 +85,18 @@ describe("check-versions", () => {
     );
   });
 
+  it("fails when the plugin.json entry is not the json updater", () => {
+    const result = check(
+      makeRepo({
+        "release-please-config.json": config({
+          ...pluginEntry,
+          type: "generic",
+        }),
+      }),
+    );
+    expect(result.code).toBe(1);
+  });
+
   it("fails when the config leaves plugin.json out of extra-files", () => {
     const result = check(makeRepo({ "release-please-config.json": config() }));
     expect(result.code).toBe(1);

@@ -117,20 +117,20 @@ export interface StatusReport {
 export interface AddUnitParams {
   readonly id: string;
   readonly track: string;
-  readonly brief?: string;
+  readonly brief?: string | undefined;
 }
 
 export interface SetUnitParams {
   readonly id: string;
   readonly state: string;
-  readonly branch?: string;
-  readonly pr?: number;
-  readonly sha?: string;
+  readonly branch?: string | undefined;
+  readonly pr?: number | undefined;
+  readonly sha?: string | undefined;
 }
 
 export interface ListUnitsParams {
-  readonly state?: string;
-  readonly track?: string;
+  readonly state?: string | undefined;
+  readonly track?: string | undefined;
 }
 
 export interface RecordLedgerParams {
@@ -138,7 +138,7 @@ export interface RecordLedgerParams {
   readonly sha: string;
   readonly verdict: Verdict;
   readonly evidence: string;
-  readonly verifier?: string;
+  readonly verifier?: string | undefined;
 }
 
 export interface CheckLedgerParams {
@@ -150,7 +150,7 @@ export interface PushInboxParams {
   readonly agent: string;
   readonly unit: string;
   readonly status: string;
-  readonly report?: string;
+  readonly report?: string | undefined;
 }
 
 export interface ParkGateParams {
@@ -167,7 +167,7 @@ export interface ResolveGateParams {
 
 export interface SetFrontierParams {
   readonly repo: string;
-  readonly prs?: readonly number[];
+  readonly prs?: readonly number[] | undefined;
 }
 
 export interface AddStandingParams {
@@ -409,7 +409,7 @@ async function acquireLock(
     if (errorCode(error) !== "EEXIST") {
       throw error;
     }
-    let holder = "unknown";
+    let holder: string;
     try {
       holder = (await readFile(path, "utf8")).trim() || "unknown";
     } catch {

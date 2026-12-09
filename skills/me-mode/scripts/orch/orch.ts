@@ -17,7 +17,6 @@ import {
   type Store,
   type Unit,
   UsageError,
-  type Verdict,
 } from "./store.ts";
 
 const DISPLAY_LIMIT = 4;

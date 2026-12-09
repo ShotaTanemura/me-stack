@@ -110,6 +110,7 @@ function convert<T>(
     if (!(error instanceof InvalidArgumentError)) throw error;
     throw new Error(
       `option '${VALUE_OPTIONS[key]}' argument '${value}' is invalid. ${error.message}`,
+      { cause: error },
     );
   }
 }

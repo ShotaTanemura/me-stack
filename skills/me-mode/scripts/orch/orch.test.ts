@@ -574,7 +574,7 @@ describe("orch CLI", () => {
 
   it("falls back to CLAUDE_PLUGIN_DATA and fails without any state location", async () => {
     const data = await makeDirectory();
-    const env = { ...process.env, CLAUDE_PLUGIN_DATA: data };
+    const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PLUGIN_DATA: data };
     delete env.ORCH_STORE;
     const init = runCli(["init"], env);
     expect(init.code).toBe(0);
@@ -590,7 +590,11 @@ describe("orch CLI", () => {
   it("keys the default store by path slug plus hash so punctuation-only differences stay apart", async () => {
     const data = await makeDirectory();
     const storeFor = (repo: string): string => {
-      const env = { ...process.env, CLAUDE_PLUGIN_DATA: data, ORCH_REPO: repo };
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        CLAUDE_PLUGIN_DATA: data,
+        ORCH_REPO: repo,
+      };
       delete env.ORCH_STORE;
       const init = runCli(["init"], env);
       expect(init.code).toBe(0);

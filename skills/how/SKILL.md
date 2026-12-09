@@ -7,7 +7,7 @@ description: "Use for \"how does X work\", code walkthroughs before changing som
 
 Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
 
-Each spawn below names its `model`. Pass it on every `Agent` call.
+Each spawn below names its model role. Pass it as the `model` on every `Agent` call. The **me-mode** skill's model roles table maps each role to a model.
 
 ## Step 1. Assess Complexity
 
@@ -23,7 +23,7 @@ When in doubt, take the simple path.
 Decompose the question into 2 to 4 exploration angles, each a distinct slice of the subsystem. Spawn all explorers in a single message:
 
 - `subagent_type`: `Explore`
-- `model`: `sonnet`
+- `model`: the `worker` role
 
 Each explorer gets the prompt in `references/explorer-prompt.md` with its angle filled in. Then go to Step 3.
 
@@ -32,7 +32,7 @@ Each explorer gets the prompt in `references/explorer-prompt.md` with its angle 
 Spawn one `Agent` subagent that explores and explains in one pass:
 
 - `subagent_type`: `Explore`
-- `model`: `opus`
+- `model`: the `judge` role
 
 Build its prompt from `references/explainer-prompt.md` without the explorer-findings section. Go to Step 4.
 
@@ -41,7 +41,7 @@ Build its prompt from `references/explainer-prompt.md` without the explorer-find
 Once all explorers have returned, spawn one `Agent` subagent to synthesize their findings into one explanation:
 
 - `subagent_type`: `Explore`
-- `model`: `opus`
+- `model`: the `judge` role
 
 Build its prompt from `references/explainer-prompt.md` with every explorer's findings filled in.
 

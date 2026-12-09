@@ -29,7 +29,7 @@ Skip Phase A only when the work is genuinely greenfield with no surrounding syst
 
 Run the **arena** skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt. Each candidate produces a design package shaped per `references/rationale-template.md`.
 
-Use `opus` runners, each with a different design lens such as data-first, call-site-first, or smallest public surface. The **arena** skill's Phase A describes lenses.
+Use runners on the `judge` role, each with a different design lens such as data-first, call-site-first, or smallest public surface. The **me-mode** skill's model roles table maps each role to a model. The **arena** skill's Phase A describes lenses.
 
 Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape. If arena returns candidates that converge on one shape, rerun it once with materially different lenses, for example by asking each runner for the shape that differs most from the others. If they still converge, record that in the rationale and proceed with the consensus shape.
 

@@ -39,7 +39,7 @@ A plain pi session shows only pi's own tools. The `Skill`, `Agent`, `SendMessage
 
 ### Model roles on pi
 
-Skills name the roles `judge`, `worker` and `scout`. Each role uses the active pi model until you map it to a list of `provider/model` IDs in `~/.pi/agent/claude-compat.json`. Spawns of one role rotate through its list, so a panel mixes vendors. Start from [pi/claude-compat.example.json](pi/claude-compat.example.json) and keep the models that you have keys for. pi skips an entry with no API key and warns about it at session start. me-stack never writes this file.
+Skills name the roles `judge`, `worker` and `scout`. Each role uses the active pi model until you map it to a list of `provider/model` IDs in `claude-compat.json` in pi's agent directory, `~/.pi/agent` unless `PI_CODING_AGENT_DIR` points elsewhere. Spawns of one role rotate through its list, so a panel mixes vendors. Start from [pi/claude-compat.example.json](pi/claude-compat.example.json) and keep the models that you have keys for. pi skips an entry with no API key and warns about it at session start. me-stack never writes this file.
 
 ### Reminder on pi
 

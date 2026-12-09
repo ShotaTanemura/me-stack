@@ -173,7 +173,7 @@ for (const pr of prSections) {
     if (!LANES.test(live.rest))
       fail(
         live.n,
-        `${pr.title}: Verify, live lacks "Ten lanes on \`<swarm workers model>\` at the PR head" with the model filled in`,
+        `${pr.title}: Verify, live lacks "Ten lanes on \`<swarm workers role>\` at the PR head" with the role filled in`,
       );
     const lanes = boxes(live.lines).map((b) => ({
       ...b,

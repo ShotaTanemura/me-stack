@@ -89,6 +89,11 @@ const flagged: [string, string, string[]][] = [
     "Use `opus` here, or Sonnet there.\n",
     ["opus", "Sonnet"],
   ],
+  [
+    "Claude model name in an inline model key",
+    "Spawn it with `model: haiku`.\n",
+    ["haiku"],
+  ],
 ];
 
 const clean: [string, string][] = [
@@ -122,6 +127,7 @@ const clean: [string, string][] = [
   ],
   ["word that merely contains a banned stem", "The utilization is high.\n"],
   ["model role", "Spawn it on the `judge` role.\n"],
+  ["agent frontmatter model key", "---\nname: x\nmodel: opus\n---\n\nBody.\n"],
   [
     "Claude model name inside a disabled block",
     "<!-- vale Roles.ClaudeModelNames = NO -->\n\n| `judge` | `opus` |\n| - | - |\n\n<!-- vale Roles.ClaudeModelNames = YES -->\n",

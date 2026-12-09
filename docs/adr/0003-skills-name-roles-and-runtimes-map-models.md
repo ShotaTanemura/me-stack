@@ -4,11 +4,11 @@ me-stack runs on Claude Code and on pi, and the owner moved to pi to choose mode
 
 ## Consequences
 
-The `model` parameter of the Claude Code Agent tool is an enum of Claude model names, so a skill can't tell Claude Code to pass a role name. Skills name the role in prose. One table in the me-mode skill's Subagents section maps each role to a Claude model. When the `model` parameter lists only Claude model names, the agent passes the Claude model from that table. When the runtime accepts role names, the agent passes the role name.
+The `model` parameter of the Claude Code Agent tool is an enum of Claude model names, so a skill can't tell Claude Code to pass a role name. Skills name the role in prose. One table in the me-mode skill's Subagents section maps each role to a Claude model. When the `model` parameter lists the role names, the agent passes the role name. Otherwise it passes the Claude model from that table, which pi reads as the matching role.
 
 The `model` field in `agents/*.md` frontmatter is Claude Code configuration, so it keeps a Claude alias such as `opus`. pi reads that alias as the matching role.
 
-Panels such as arena, interrogate and swarm mix vendors on pi by rotating through a role's model list. On Claude Code every panel member runs a Claude model, so panels still get variety from different approach prompts.
+Role names, model lists and rotation on pi come with pi-extensions C3b. Once they ship, panels such as arena, interrogate and swarm mix vendors on pi by rotating through a role's model list. On Claude Code every panel member runs a Claude model, so panels still get variety from different approach prompts.
 
 ## Considered Options
 

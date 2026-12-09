@@ -89,14 +89,14 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role from the model roles table below. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 
-**Model roles.** Skills name a role, never a model. Every `Agent` call passes a `model` for its role. When the `model` parameter lists only Claude model names, as in Claude Code, pass the Claude model from this table. When the runtime accepts role names, pass the role name.
+**Model roles.** Skills name a role, never a model. When the `Agent` tool's `model` parameter lists the role names, pass the role name. Otherwise pass the Claude model from this table. Claude Code accepts only Claude model names, and pi reads each Claude model name as its role.
 
 <!-- vale Roles.ClaudeModelNames = NO -->
 
 | Role | Use it for | Claude model |
 | --- | --- | --- |
 | `judge` | Prose and judgment, and the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter | `opus` |
-| `worker` | Ordinary code delegates, explorers, and workers, including trivial mechanical edits | `sonnet` |
+| `worker` | Ordinary code delegates, runners, explorers, and workers, including trivial mechanical edits | `sonnet` |
 | `scout` | Read-only fact finding | `haiku` |
 
 <!-- vale Roles.ClaudeModelNames = YES -->

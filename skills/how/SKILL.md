@@ -7,7 +7,7 @@ description: "Use for \"how does X work\", code walkthroughs before changing som
 
 Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
 
-Each spawn below names its model role. On every `Agent` call, pass the `model` that the **me-mode** skill's model roles table gives for that role.
+Each spawn below names its model role. On every `Agent` call, pass the `model` that the model roles table in [me-mode](../me-mode/SKILL.md) gives for that role.
 
 ## Step 1. Assess Complexity
 

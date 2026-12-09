@@ -34,7 +34,7 @@ One message, three `Agent` calls with `subagent_type: general-purpose`, so revie
 | Tooling | `worker` | `references/tooling-reviewer.md` |
 | Divergent | `judge` | `references/divergent-reviewer.md` |
 
-Pass each role as the `model` per the **me-mode** skill's model roles table. Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Agent` response body.
+The model roles table in [me-mode](../me-mode/SKILL.md) maps each role to a model. Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Agent` response body.
 
 ### 3. Synthesize
 

@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { claudeSlug } from "../../../skills/me-mode/scripts/transcripts/sessions.ts";
+import { TRANSCRIPTS } from "../scenarios.ts";
 
 const fault = process.env.FAKE_CLAUDE_FAULT;
 if (fault === "crash") {
@@ -55,8 +56,7 @@ const steps: Record<string, () => object[]> = {
     call(
       "Bash",
       {
-        command:
-          "bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts --help",
+        command: `bun ${TRANSCRIPTS} --help`,
       },
       "Usage: transcripts <command> [options]",
     ),
@@ -64,8 +64,7 @@ const steps: Record<string, () => object[]> = {
     call(
       "Bash",
       {
-        command:
-          'bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts list --cwd "$PWD" --limit 5',
+        command: `bun ${TRANSCRIPTS} list --cwd "$PWD" --limit 5`,
       },
       `{"runtime":"claude","id":"fake","cwd":"${cwd}"}`,
     ),

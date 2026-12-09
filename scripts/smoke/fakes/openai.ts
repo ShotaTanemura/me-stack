@@ -1,3 +1,5 @@
+import { TRANSCRIPTS } from "../scenarios.ts";
+
 type Message = { role: string; content?: unknown };
 
 function chunk(delta: object, finish: string | null): string {
@@ -27,9 +29,6 @@ function toolCall(name: string, args: object): string {
 function text(content: string): string {
   return chunk({ role: "assistant", content }, null) + chunk({}, "stop");
 }
-
-const TRANSCRIPTS =
-  "${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts";
 
 function reply(marker: string, messages: Message[]): string {
   const system = JSON.stringify(

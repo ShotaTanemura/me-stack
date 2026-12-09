@@ -17,7 +17,7 @@ export interface Scenario {
   readonly expect: Expectation;
 }
 
-const TRANSCRIPTS =
+export const TRANSCRIPTS =
   "${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts";
 
 export const SCENARIOS: readonly Scenario[] = [

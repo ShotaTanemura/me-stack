@@ -1,4 +1,21 @@
 {
   "globs": ["**/*.md"],
-  "ignores": ["node_modules", ".claude/worktrees"]
+  "ignores": ["node_modules", ".claude/worktrees"],
+  "config": {
+    "default": true,
+    // Skill prose is one sentence per line, so wrapping at 80 columns would split sentences.
+    "MD013": false,
+    // Playbooks are fragments that me-mode inlines under its own headings, so they start at ###.
+    "MD041": false,
+    // Other skills cite unslop rules by number, so the list must keep its sparse ids.
+    "MD029": false,
+    // Prompt templates use angle-bracket placeholders such as <kebab-name> and <DIGEST>.
+    "MD033": false,
+    // Bold lines such as "**Core**" are group labels, not headings.
+    "MD036": false,
+    // Duplicate headings are fine under different parents, as in repeated template sections.
+    "MD024": { "siblings_only": true },
+    // The TSV example in show-me-your-work needs literal tabs inside its fence.
+    "MD010": { "code_blocks": false }
+  }
 }

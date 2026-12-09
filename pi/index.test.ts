@@ -52,7 +52,7 @@ afterEach(() => {
 
 describe("CLAUDE_PLUGIN_ROOT", () => {
   test("is exported as the checkout root", () => {
-    delete process.env.CLAUDE_PLUGIN_ROOT;
+    process.env.CLAUDE_PLUGIN_ROOT = "/another/plugin";
     fakePi();
     expect(process.env.CLAUDE_PLUGIN_ROOT).toBe(ROOT);
   });

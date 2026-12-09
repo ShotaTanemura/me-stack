@@ -24,5 +24,6 @@ hooks = [
   { id = "knip", name = "knip", entry = "bun run knip", language = "system", pass_filenames = false, stages = ["pre-push"] },
   { id = "lint-skills", name = "skill lint", entry = "bun run lint:skills", language = "system", pass_filenames = false, stages = ["pre-push"] },
   { id = "markdownlint", name = "markdownlint", entry = "bunx markdownlint-cli2", language = "system", files = "\\.md$", require_serial = true },
+  { id = "vale", name = "vale", entry = "mise x vale -- vale", language = "system", files = "\\.md$", require_serial = true },
   { id = "commitlint", name = "commitlint", entry = "bun run commitlint --edit", language = "system", stages = ["commit-msg"] },
 ]

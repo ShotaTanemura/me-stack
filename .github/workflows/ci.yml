@@ -24,6 +24,7 @@ jobs:
           bun-version-file: package.json
       - name: Install
         run: bun install --frozen-lockfile
+      - uses: jdx/mise-action@v5
       - name: Commit messages
         if: github.event_name == 'pull_request'
         run: bun run commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
@@ -44,5 +45,7 @@ jobs:
         run: bun run lint:skills
       - name: Markdown lint
         run: bun run lint:md
+      - name: Prose lint
+        run: bun run lint:prose
       - name: Lint workflows
         uses: raven-actions/actionlint@v2

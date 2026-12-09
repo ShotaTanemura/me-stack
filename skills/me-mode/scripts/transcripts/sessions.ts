@@ -191,6 +191,7 @@ export async function listSessions(
   for (const c of recent) {
     if (result.length >= options.limit) break;
     const cwd = await readCwd(c.file);
+    // Worktree subagents log the worktree as cwd but sit in the parent's project directory.
     if (wanted !== undefined && c.kind === "session" && cwd !== wanted)
       continue;
     if (

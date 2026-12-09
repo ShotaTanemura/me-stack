@@ -17,12 +17,12 @@ tokens:
   - showcas(?:e[sd]?|ing)
   - testament
   - vibrant
-  - substrate
+  - substrates?
   - nexus
   - locus
   - bedrock
-  - modality
-  - paradigm
+  - modalit(?:y|ies)
+  - paradigms?
   - gold-plating
   - north star
   - flywheel

@@ -1,7 +1,10 @@
-import { afterAll, describe, expect, it } from "bun:test";
+import { afterAll, describe, expect, it, setDefaultTimeout } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+// The first case can wait on mise to install Vale.
+setDefaultTimeout(60_000);
 
 const STYLES = join(import.meta.dirname, "..", ".vale", "styles");
 const dir = mkdtempSync(join(tmpdir(), "prose-lint-"));
@@ -68,8 +71,8 @@ const flagged: [string, string, string[]][] = [
   ],
   [
     "banned words",
-    "We additionally delve into the crucial enhancements.\n",
-    ["additionally", "delve", "crucial", "enhancements"],
+    "We additionally delve into the crucial enhancements of paradigms.\n",
+    ["additionally", "delve", "crucial", "enhancements", "paradigms"],
   ],
   [
     "banned verb forms and phrases",

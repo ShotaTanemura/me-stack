@@ -304,6 +304,13 @@ describe("normalize and check", () => {
     expect(normalize(events, "claude").skills).toEqual([]);
   });
 
+  it("reports the older Task tool name as agent", () => {
+    const events: TranscriptEvent[] = [
+      { role: "tool_call", tool: "Task", text: '{"model":"sonnet"}' },
+    ];
+    expect(normalize(events, "claude").tools).toEqual(["agent"]);
+  });
+
   it("reads a full model id as its role", () => {
     const events: TranscriptEvent[] = [
       {

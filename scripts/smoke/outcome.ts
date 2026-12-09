@@ -41,9 +41,8 @@ function skillOf(event: TranscriptEvent, runtime: Runtime): string | undefined {
   if (tool === "skill" && typeof args.skill === "string") {
     return args.skill.split(":").at(-1);
   }
-  // pi has no Skill tool until a skill loads, so reading SKILL.md is how it
-  // loads one. On Claude Code a plain read must not count.
-  if (runtime === "pi" && tool === "read") {
+  const piLoadsSkillByReadingIt = runtime === "pi" && tool === "read";
+  if (piLoadsSkillByReadingIt) {
     const path = args.file_path ?? args.path;
     if (typeof path === "string") {
       return /skills\/([^/]+)\/SKILL\.md$/.exec(path)?.[1];
@@ -59,7 +58,13 @@ export function normalize(
   const calls = events.filter((event) => event.role === "tool_call");
   const answers = events.filter((event) => event.role === "assistant");
   return {
-    tools: [...new Set(calls.map((e) => (e.tool ?? "").toLowerCase()))].sort(),
+    tools: [
+      ...new Set(
+        calls.map((e) =>
+          (e.tool ?? "").toLowerCase().replace(/^task$/, "agent"),
+        ),
+      ),
+    ].sort(),
     skills: calls
       .map((e) => skillOf(e, runtime))
       .filter((name) => name !== undefined),

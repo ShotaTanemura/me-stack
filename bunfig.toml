@@ -2,3 +2,6 @@
 printWidth = 80
 sortImports = true
 sortPackageJson = true
+
+[test]
+root = "skills"

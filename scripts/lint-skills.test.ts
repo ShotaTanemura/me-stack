@@ -212,6 +212,7 @@ describe("link checks", () => {
           "",
           "[^1]: Measured on M2.",
           "[Direct]: a claim",
+          "[Note]: TODO",
         ].join("\n"),
       ),
     });

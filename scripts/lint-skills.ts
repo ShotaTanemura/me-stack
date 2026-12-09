@@ -190,12 +190,12 @@ function checkFrontmatter(
 
 const LINK_PATTERNS = [
   /!?\[[^\]]*\]\(\s*<?([^)\s>]+)/g,
-  /^\s*\[[^\]^]+\]:\s*<?([^\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*$/gm,
+  /^\s*\[[^\]^]+\]:\s*<?([^\s>]*[./][^\s>]*)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*$/gm,
 ];
 
 function checkLinks(root: string, { file, text }: SourceFile): Finding[] {
   const prose = text
-    .replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1/gm, "")
+    .replace(/^[ \t]*(```+|~~~+)[\s\S]*?^[ \t]*\1[`~]*[ \t]*$/gm, "")
     .replace(/`[^`\n]*`/g, "");
   const findings: Finding[] = [];
   for (const pattern of LINK_PATTERNS) {
@@ -294,16 +294,13 @@ function formatReport(rows: ParityRow[], perFile: boolean): string {
 }
 
 function main(): number {
+  const repo = dirname(import.meta.dirname);
   const { values } = parseArgs({
     options: {
-      root: { type: "string", default: dirname(import.meta.dirname) },
+      root: { type: "string", default: repo },
       mechanics: {
         type: "string",
-        default: join(
-          dirname(import.meta.dirname),
-          "pi",
-          "mechanics.snapshot.json",
-        ),
+        default: join(repo, "pi", "mechanics.snapshot.json"),
       },
       files: { type: "boolean", default: false },
     },

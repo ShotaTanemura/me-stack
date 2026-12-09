@@ -5,12 +5,8 @@ nonword: true
 scope:
   - paragraph
   - list
-# A pattern cannot tell a connector from a colon before an inline list, which
-# rule 14 allows. This rule fires only where a subject pronoun follows the
-# colon, which opens a clause and never a list item, and only after four or
-# more words in the same sentence. A shorter lead is a label such as
-# "Cleanup: how to tear down", which rule 16 covers. Headings and table cells
-# fall outside the paragraph and list scopes. Connectors that open with a noun
-# phrase are left to the unslop skill.
+# Rule 14 allows a colon before a list, and a pattern cannot tell that from a
+# connector. Only a subject pronoun after the colon, and four or more words
+# before it, mark a clause. Shorter leads are labels, which rule 16 covers.
 tokens:
   - "(?:(?:[^\\s.!?]|[.!?]\\S)+\\s+){3,}(?:[^\\s.!?]|[.!?]\\S)+: (?:it|this|that|these|those|there|they|we|you|he|she)\\b"

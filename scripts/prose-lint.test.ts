@@ -57,8 +57,8 @@ const flagged: [string, string, string[]][] = [
   ],
   [
     "banned words",
-    "We additionally delve into the crucial parts.\n",
-    ["additionally", "delve", "crucial"],
+    "We additionally delve into the crucial enhancements.\n",
+    ["additionally", "delve", "crucial", "enhancements"],
   ],
   [
     "banned verb forms and phrases",
@@ -79,9 +79,9 @@ const clean: [string, string][] = [
     "colon before an inline list",
     "Skip these details: specific SHAs, paths, and counts.\n",
   ],
-  ["label colon", "**Reply:** the brief, to the contract above.\n"],
-  ["heading", "## Pick the mode first: a guide for all of them\n"],
-  ["table cell", "| a | b |\n| - | - |\n| one two three four: five | six |\n"],
+  ["label colon", "**Reply:** it is the brief, to the contract above.\n"],
+  ["heading", "## Pick the mode first: it is a guide for all\n"],
+  ["table cell", "| a | b |\n| - | - |\n| one two three four: it is | six |\n"],
   ["inline code", "Use `a — b in order to c: d` as the example.\n"],
   [
     "fenced code",

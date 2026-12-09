@@ -12,7 +12,6 @@
     "MD033": false,
     // Bold lines such as "**Core**" are group labels, not headings.
     "MD036": false,
-    // Duplicate headings are fine under different parents, as in repeated template sections.
     "MD024": { "siblings_only": true },
     // The TSV example in show-me-your-work needs literal tabs inside its fence.
     "MD010": { "code_blocks": false }

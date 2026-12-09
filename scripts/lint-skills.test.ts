@@ -36,7 +36,8 @@ const skill = (name: string, body = "") =>
   `---\nname: ${name}\ndescription: Does a thing.\n---\n${body}`;
 
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true });
+  for (const root of roots.splice(0))
+    rmSync(root, { recursive: true, force: true });
 });
 
 describe("spec checks", () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
 const SKILL_FIELDS = new Set([
   "name",
@@ -35,9 +36,9 @@ const AGENT_FIELDS = new Set([
 
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export type PiStatus = "full" | "partial" | "missing";
+type PiStatus = "full" | "partial" | "missing";
 
-export interface Mechanic {
+interface Mechanic {
   name: string;
   status: PiStatus;
   note?: string;
@@ -48,13 +49,14 @@ interface Snapshot {
   mechanics: Mechanic[];
 }
 
-type Detector =
-  | { mechanic: string; content?: RegExp[]; path?: RegExp[] }
-  | { mechanic: string; unused: string };
+interface Detector {
+  mechanic: string;
+  content?: RegExp[];
+  path?: RegExp[];
+  unused?: string;
+}
 
-// One entry per mechanic in pi/mechanics.snapshot.json. A mechanic with no
-// reliable text signature gets `unused` with the reason, never a guess.
-export const DETECTORS: Detector[] = [
+const DETECTORS: Detector[] = [
   { mechanic: "Agent subagent_type", content: [/subagent_type/] },
   {
     mechanic: "Agent model",
@@ -115,24 +117,27 @@ export const DETECTORS: Detector[] = [
   },
 ];
 
-export interface Finding {
+interface Finding {
   file: string;
   message: string;
 }
 
-export interface ParityRow {
+interface ParityRow {
   mechanic: string;
   status: PiStatus;
   files: string[];
   unused?: string;
 }
 
-function readText(path: string): string {
-  return readFileSync(path, "utf8");
+interface SourceFile {
+  file: string;
+  text: string;
 }
 
-function listFiles(root: string, pattern: string): string[] {
-  return [...new Bun.Glob(pattern).scanSync({ cwd: root })].sort();
+function readTree(root: string): SourceFile[] {
+  return [...new Bun.Glob("{skills,agents,hooks}/**/*").scanSync({ cwd: root })]
+    .sort()
+    .map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
 }
 
 function parseFrontmatter(text: string): Record<string, unknown> {
@@ -146,10 +151,9 @@ function parseFrontmatter(text: string): Record<string, unknown> {
 }
 
 function checkFrontmatter(
-  file: string,
-  text: string,
-  kind: "skill" | "agent",
-  directory: string,
+  { file, text }: SourceFile,
+  fields: Set<string>,
+  skillDirectory?: string,
 ): Finding[] {
   let data: Record<string, unknown>;
   try {
@@ -163,24 +167,23 @@ function checkFrontmatter(
 
   if (typeof name !== "string" || name === "") {
     fail("missing `name`");
-  } else if (kind === "skill") {
+  } else if (skillDirectory !== undefined) {
     if (name.length > 64 || !NAME_PATTERN.test(name)) {
       fail(
         `\`name\` "${name}" must be 1-64 lowercase letters, digits and single hyphens`,
       );
     }
-    if (name !== directory) {
-      fail(`\`name\` "${name}" does not match directory "${directory}"`);
+    if (name !== skillDirectory) {
+      fail(`\`name\` "${name}" does not match directory "${skillDirectory}"`);
     }
   }
   if (typeof description !== "string" || description.trim() === "") {
     fail("missing `description`");
-  } else if (kind === "skill" && description.length > 1024) {
+  } else if (skillDirectory !== undefined && description.length > 1024) {
     fail("`description` is longer than 1024 characters");
   }
-  const known = kind === "skill" ? SKILL_FIELDS : AGENT_FIELDS;
   for (const key of Object.keys(data)) {
-    if (!known.has(key)) fail(`unknown frontmatter field \`${key}\``);
+    if (!fields.has(key)) fail(`unknown frontmatter field \`${key}\``);
   }
   return findings;
 }
@@ -190,13 +193,13 @@ const LINK_PATTERNS = [
   /^\s*\[[^\]]+\]:\s*<?(\S+)/gm,
 ];
 
-function checkLinks(root: string, file: string): Finding[] {
-  const text = readText(join(root, file))
+function checkLinks(root: string, { file, text }: SourceFile): Finding[] {
+  const prose = text
     .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
     .replace(/`[^`\n]*`/g, "");
   const findings: Finding[] = [];
   for (const pattern of LINK_PATTERNS) {
-    for (const match of text.matchAll(pattern)) {
+    for (const match of prose.matchAll(pattern)) {
       const target = (match[1] ?? "").split(/[#?]/)[0] ?? "";
       if (target === "" || /^([a-z][a-z0-9+.-]*:|\/|~|\$)/i.test(target)) {
         continue;
@@ -209,69 +212,50 @@ function checkLinks(root: string, file: string): Finding[] {
   return findings;
 }
 
-export function lintSpec(root: string): Finding[] {
+function lintSpec(root: string, tree: SourceFile[]): Finding[] {
   const findings: Finding[] = [];
-  for (const file of listFiles(root, "skills/*/SKILL.md")) {
-    const directory = file.split("/")[1] ?? "";
-    findings.push(
-      ...checkFrontmatter(file, readText(join(root, file)), "skill", directory),
-    );
-  }
-  for (const file of listFiles(root, "agents/*.md")) {
-    findings.push(
-      ...checkFrontmatter(file, readText(join(root, file)), "agent", ""),
-    );
-  }
-  for (const file of [
-    ...listFiles(root, "skills/**/*.md"),
-    ...listFiles(root, "agents/*.md"),
-  ]) {
-    findings.push(...checkLinks(root, file));
+  for (const source of tree) {
+    const skill = /^skills\/([^/]+)\/SKILL\.md$/.exec(source.file);
+    if (skill !== null) {
+      findings.push(...checkFrontmatter(source, SKILL_FIELDS, skill[1]));
+    } else if (/^agents\/[^/]+\.md$/.test(source.file)) {
+      findings.push(...checkFrontmatter(source, AGENT_FIELDS));
+    }
+    if (/^(skills|agents)\/.*\.md$/.test(source.file)) {
+      findings.push(...checkLinks(root, source));
+    }
   }
   return findings;
 }
 
-export function loadSnapshot(path: string): Snapshot {
-  return JSON.parse(readText(path)) as Snapshot;
-}
-
-export function checkDetectorCoverage(mechanics: Mechanic[]): string[] {
-  const listed = new Set(mechanics.map((m) => m.name));
-  const detected = new Set(DETECTORS.map((d) => d.mechanic));
+function checkDetectorCoverage(mechanics: Mechanic[]): string[] {
   return [
-    ...[...listed]
-      .filter((name) => !detected.has(name))
-      .map((name) => `mechanic "${name}" has no detector or unused entry`),
-    ...[...detected]
-      .filter((name) => !listed.has(name))
-      .map((name) => `detector "${name}" is not in the mechanics snapshot`),
+    ...mechanics
+      .filter((m) => !DETECTORS.some((d) => d.mechanic === m.name))
+      .map((m) => `mechanic "${m.name}" has no detector or unused entry`),
+    ...DETECTORS.filter(
+      (d) => !mechanics.some((m) => m.name === d.mechanic),
+    ).map((d) => `detector "${d.mechanic}" is not in the mechanics snapshot`),
   ];
 }
 
-export function parityReport(root: string, mechanics: Mechanic[]): ParityRow[] {
-  const files = ["skills", "agents", "hooks"]
-    .flatMap((dir) => listFiles(root, `${dir}/**/*`))
-    .filter((file) => !file.endsWith(".DS_Store"))
-    .map((file) => ({ file, text: readText(join(root, file)) }));
+function parityReport(tree: SourceFile[], mechanics: Mechanic[]): ParityRow[] {
   return mechanics.map(({ name, status }) => {
     const detector = DETECTORS.find((d) => d.mechanic === name);
-    if (detector === undefined || "unused" in detector) {
-      const row: ParityRow = { mechanic: name, status, files: [] };
-      if (detector !== undefined) row.unused = detector.unused;
-      return row;
-    }
-    const used = files
+    const files = tree
       .filter(
         ({ file, text }) =>
-          detector.path?.some((p) => p.test(file)) === true ||
-          detector.content?.some((p) => p.test(text)) === true,
+          detector?.path?.some((p) => p.test(file)) === true ||
+          detector?.content?.some((p) => p.test(text)) === true,
       )
       .map(({ file }) => file);
-    return { mechanic: name, status, files: used };
+    const row: ParityRow = { mechanic: name, status, files };
+    if (detector?.unused !== undefined) row.unused = detector.unused;
+    return row;
   });
 }
 
-export function formatReport(rows: ParityRow[], perFile: boolean): string {
+function formatReport(rows: ParityRow[], perFile: boolean): string {
   const header = ["mechanic", "pi status", "files", "examples"];
   const body = rows.map((row) => [
     row.mechanic,
@@ -309,36 +293,33 @@ export function formatReport(rows: ParityRow[], perFile: boolean): string {
   return out.join("\n");
 }
 
-function parseArgs(argv: string[]) {
-  const options = {
-    root: process.cwd(),
-    mechanics: join(
-      dirname(import.meta.dirname),
-      "pi",
-      "mechanics.snapshot.json",
-    ),
-    files: false,
-  };
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--files") options.files = true;
-    else if (arg === "--root") options.root = resolve(argv[++i] ?? "");
-    else if (arg === "--mechanics")
-      options.mechanics = resolve(argv[++i] ?? "");
-    else throw new Error(`unknown argument ${String(arg)}`);
-  }
-  return options;
-}
-
 function main(): number {
-  const options = parseArgs(process.argv.slice(2));
-  const snapshot = loadSnapshot(options.mechanics);
+  const { values } = parseArgs({
+    options: {
+      root: { type: "string", default: process.cwd() },
+      mechanics: {
+        type: "string",
+        default: join(
+          dirname(import.meta.dirname),
+          "pi",
+          "mechanics.snapshot.json",
+        ),
+      },
+      files: { type: "boolean", default: false },
+    },
+    strict: true,
+  });
+  const root = resolve(values.root);
+  const snapshot = JSON.parse(
+    readFileSync(resolve(values.mechanics), "utf8"),
+  ) as Snapshot;
   const coverage = checkDetectorCoverage(snapshot.mechanics);
   if (coverage.length > 0) {
     console.error(coverage.join("\n"));
     return 1;
   }
-  const findings = lintSpec(options.root);
+  const tree = readTree(root);
+  const findings = lintSpec(root, tree);
   for (const { file, message } of findings) {
     console.log(`${file}: ${message}`);
   }
@@ -347,9 +328,9 @@ function main(): number {
     `\nparity report (report only, never fails), mechanics from pi-extensions ${snapshot.source.sha.slice(0, 7)}\n`,
   );
   console.log(
-    formatReport(parityReport(options.root, snapshot.mechanics), options.files),
+    formatReport(parityReport(tree, snapshot.mechanics), values.files),
   );
   return findings.length === 0 ? 0 : 1;
 }
 
-if (import.meta.main) process.exit(main());
+process.exit(main());

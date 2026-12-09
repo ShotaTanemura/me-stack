@@ -1,0 +1,109 @@
+import { afterAll, describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const STYLES = join(import.meta.dirname, "..", ".vale", "styles");
+const dir = mkdtempSync(join(tmpdir(), "prose-lint-"));
+const config = join(dir, ".vale.ini");
+writeFileSync(
+  config,
+  `StylesPath = ${STYLES}\n\n[*.md]\nBasedOnStyles = Unslop\n`,
+);
+
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+interface Alert {
+  Check: string;
+  Match: string;
+}
+
+function vale(markdown: string) {
+  const file = join(dir, "case.md");
+  writeFileSync(file, markdown);
+  const result = Bun.spawnSync(
+    [
+      "mise",
+      "x",
+      "vale",
+      "--",
+      "vale",
+      "--config",
+      config,
+      "--output=JSON",
+      file,
+    ],
+    { stdout: "pipe", stderr: "pipe", cwd: join(import.meta.dirname, "..") },
+  );
+  const parsed = JSON.parse(result.stdout.toString() || "{}") as Record<
+    string,
+    Alert[]
+  >;
+  return { code: result.exitCode, alerts: parsed[file] ?? [] };
+}
+
+const flagged: [string, string, string[]][] = [
+  ["em dash", "This works — and then breaks.\n", ["—"]],
+  ["spaced en dash", "Run the first step – then the second.\n", [" – "]],
+  [
+    "colon connector",
+    "The tool is strict about input: it rejects every bad file.\n",
+    ["The tool is strict about input: it"],
+  ],
+  [
+    "colon connector after a parenthesis",
+    "Phase 1 (the core) is done: the rest follows.\n",
+    ["Phase 1 (the core) is done: the"],
+  ],
+  [
+    "banned words",
+    "We additionally delve into the crucial parts.\n",
+    ["additionally", "delve", "crucial"],
+  ],
+  [
+    "banned verb forms and phrases",
+    "In order to utilize it, leveraging helps.\n",
+    ["In order to", "utilize", "leveraging"],
+  ],
+];
+
+const clean: [string, string][] = [
+  ["unspaced en dash in a range", "Pages 3–5 cover it.\n"],
+  ["time", "The meeting starts at 10:30 today for everyone here.\n"],
+  ["URL", "See https://example.com/a:b for the full text of it.\n"],
+  [
+    "colon before a list",
+    "Run the following steps in this order:\n\n- one\n- two\n",
+  ],
+  ["label colon", "**Reply:** the brief, to the contract above.\n"],
+  ["heading", "## Pick the mode first: a guide for all of them\n"],
+  ["table cell", "| a | b |\n| - | - |\n| one two three four: five | six |\n"],
+  ["inline code", "Use `a — b in order to c: d` as the example.\n"],
+  [
+    "fenced code",
+    "Text.\n\n```\nthis — in order to utilize it: foo bar baz qux\n```\n",
+  ],
+  [
+    "link target",
+    "Read [the page about it](https://example.com/a—b) for more.\n",
+  ],
+  [
+    "front matter",
+    '---\ndescription: "A thing — in order to use it: with more words here"\n---\n\nBody.\n',
+  ],
+  ["word that merely contains a banned stem", "The utilization is high.\n"],
+];
+
+describe("Unslop style", () => {
+  it.each(flagged)("flags %s", (_name, markdown, matches) => {
+    const { code, alerts } = vale(markdown);
+    expect(alerts.map((a) => a.Match)).toEqual(matches);
+    expect(code).toBe(1);
+  });
+
+  it.each(clean)("passes %s", (_name, markdown) => {
+    const { code, alerts } = vale(markdown);
+    expect(alerts).toEqual([]);
+    expect(code).toBe(0);
+  });
+});

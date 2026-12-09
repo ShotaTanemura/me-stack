@@ -1,0 +1,42 @@
+extends: existence
+message: "Unslop rules 7, 20, 23, 26, 31: '%s' is on the banned list. Use the plain word."
+level: error
+# Skill front matter is YAML, so it is a metadata field and not prose.
+scope: ~text.frontmatter
+ignorecase: true
+tokens:
+  - additionally
+  - crucial
+  - delve[sd]?
+  - enduring
+  - enhanc(?:e|es|ed|ing|ement)
+  - fostering
+  - garner(?:s|ed|ing)?
+  - interplay
+  - intricate
+  - pivotal
+  - showcas(?:e|es|ed|ing)
+  - testament
+  - vibrant
+  - substrate
+  - nexus
+  - locus
+  - bedrock
+  - modality
+  - paradigm
+  - gold-plating
+  - north star
+  - flywheel
+  - endgame
+  - utiliz(?:e|es|ed|ing)
+  - leverag(?:e|es|ed|ing)
+  - facilitat(?:e|es|ed|ing)
+  - numerous
+  - in the event that
+  - in order to
+  - due to the fact that
+  - it is important to note that
+  - I hope this helps
+  - let me know if
+  - great question
+  - you're absolutely right

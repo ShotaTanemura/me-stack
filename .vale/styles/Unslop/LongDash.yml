@@ -1,0 +1,9 @@
+extends: existence
+message: "Unslop rule 13: replace the long dash '%s' with a period, comma, or parentheses."
+level: error
+# Skill front matter is YAML, so it is a metadata field and not prose.
+scope: ~text.frontmatter
+nonword: true
+tokens:
+  - "—"
+  - "\\s–\\s"

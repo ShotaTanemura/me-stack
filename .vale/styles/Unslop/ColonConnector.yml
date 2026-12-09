@@ -1,0 +1,12 @@
+extends: existence
+message: "Unslop rule 14: a colon connects two clauses in '%s'. Rewrite so the point stands without it."
+level: error
+nonword: true
+scope:
+  - paragraph
+  - list
+# Four or more words in the same sentence must precede the colon. A shorter lead
+# is a label such as "Reply: the brief", which rule 16 covers and a pattern
+# cannot judge. Headings and table cells are outside the paragraph and list scopes.
+tokens:
+  - "(?:(?:[^\\s.!?]|[.!?]\\S)+\\s+){3,}(?:[^\\s.!?]|[.!?]\\S)+: [a-z]\\w*"

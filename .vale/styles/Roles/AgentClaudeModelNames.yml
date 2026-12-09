@@ -1,0 +1,9 @@
+extends: existence
+message: "ADR 0003: outside the frontmatter model key, name the model role, not the Claude model '%s'."
+level: error
+# Raw, because skills write model names in code spans, which other scopes skip.
+scope: raw
+ignorecase: true
+tokens:
+  # Agent frontmatter keeps a Claude alias in its model key (ADR 0003).
+  - "(?<!(?m:^)(?-i:model: ))(?:opus|sonnet|haiku|fable)"

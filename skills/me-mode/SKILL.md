@@ -87,7 +87,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
-**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role from the model roles table below. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
+**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role (see **Model roles**). A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 
 **Model roles.** Skills name a role, never a model. When the `Agent` tool's `model` parameter lists the role names, pass the role name. Otherwise pass the Claude model from this table. Claude Code accepts only Claude model names, and pi reads each Claude model name as its role.
 

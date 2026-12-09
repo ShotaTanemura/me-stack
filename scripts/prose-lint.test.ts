@@ -11,7 +11,7 @@ const dir = mkdtempSync(join(tmpdir(), "prose-lint-"));
 const config = join(dir, ".vale.ini");
 writeFileSync(
   config,
-  `StylesPath = ${STYLES}\n\n[*.md]\nBasedOnStyles = Unslop, Roles\n`,
+  `StylesPath = ${STYLES}\n\n[*.md]\nBasedOnStyles = Unslop, Roles\nRoles.AgentClaudeModelNames = NO\n`,
 );
 
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -132,7 +132,6 @@ const clean: [string, string][] = [
   ],
   ["word that merely contains a banned stem", "The utilization is high.\n"],
   ["model role", "Spawn it on the `judge` role.\n"],
-  ["agent frontmatter model key", "---\nname: x\nmodel: opus\n---\n\nBody.\n"],
   [
     "Claude model name inside a disabled block",
     "<!-- vale Roles.ClaudeModelNames = NO -->\n\n| `judge` | `opus` |\n| - | - |\n\n<!-- vale Roles.ClaudeModelNames = YES -->\n",

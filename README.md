@@ -31,7 +31,7 @@ me-stack also runs on [pi](https://pi.dev). The same skills load there, and pi-c
 pi install git:github.com/ShotaTanemura/me-stack
 ```
 
-pi clones the repo and installs pi-claude-compat, which `package.json` pins by its commit hash. To try me-stack for one session without changing your settings, run `pi -e git:github.com/ShotaTanemura/me-stack`. To load a local checkout, run `bun install` in it and then `pi -e <checkout>`. pi does not install dependencies for a local path.
+pi clones the repo and installs pi-claude-compat, which `package.json` pins by its commit hash. To try me-stack for one session without changing your settings, run `pi -e git:github.com/ShotaTanemura/me-stack`. To load a local checkout, run `bun install` in it and then `pi -e <checkout>`. pi does not install dependencies for a local path. me-stack registers pi-claude-compat itself, so remove a separate pi-extensions install, or pi loads the tools twice.
 
 ### Tools turn on when a skill loads
 
@@ -54,8 +54,7 @@ The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads i
 - `CLAUDE_PLUGIN_ROOT` is one variable for the whole pi process, so it names me-stack even when another Claude Code plugin loads in the same session.
 - `CLAUDE_PLUGIN_DATA`, `$ARGUMENTS`, plan mode, Monitor, ScheduleWakeup and background Bash notifications have no pi path yet. `bun run lint:skills` prints the full parity report.
 - `reflect`, `recall` and the worktree audit script read only Claude Code transcripts.
-- The reminder needs `sh` on PATH when it is on.
-- me-stack registers pi-claude-compat itself. Remove a separate pi-extensions install, or pi loads the tools twice.
+- The reminder needs `sh` on PATH when it is on. It also reaches prompts that another extension sends with `pi.sendUserMessage()`, which Claude Code's prompt hook never sees.
 
 ## Status
 

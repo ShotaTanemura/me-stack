@@ -32,10 +32,11 @@ export default function meStack(pi: ExtensionAPI): void {
     process.env.PI_SUBAGENT === "1"
   )
     return;
+  let reminder: Promise<string> | undefined;
   pi.on("before_agent_start", async (event) => {
     if (event.messageType !== "user") return;
-    const { stdout } = await run("sh", [REMINDER]);
-    const text = stdout.trim();
+    reminder ??= run("sh", [REMINDER]).then(({ stdout }) => stdout.trim());
+    const text = await reminder;
     if (!text) return;
     return {
       message: {

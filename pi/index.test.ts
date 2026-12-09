@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 
 import meStack from "./index.ts";
@@ -45,7 +45,10 @@ function fakePi() {
   };
 }
 
-const env = { ...process.env };
+const env = process.env;
+afterAll(() => {
+  process.env = env;
+});
 beforeEach(() => {
   process.env = { ...env };
   delete process.env.PI_SUBAGENT;

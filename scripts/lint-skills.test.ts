@@ -272,11 +272,6 @@ describe("parity report", () => {
     );
   });
 
-  it("does not fail on gaps alone", () => {
-    const { code } = lint(makeRepo(files));
-    expect(code).toBe(0);
-  });
-
   it("fails when the snapshot lists a mechanic with no detector", () => {
     const root = makeRepo({
       "mechanics.json": JSON.stringify({

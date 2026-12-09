@@ -131,7 +131,7 @@ Each release carries a tag such as `v0.2.0`. Pin pi to a release by adding the t
 pi install git:github.com/ShotaTanemura/me-stack@v0.2.0
 ```
 
-Claude Code reads the plugin version from `.claude-plugin/plugin.json`, so a marketplace install tracks the same number.
+Claude Code reads the plugin version from `.claude-plugin/plugin.json`. `.claude-plugin/marketplace.json` carries no version.
 
 ## Status
 

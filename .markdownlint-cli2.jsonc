@@ -1,5 +1,4 @@
 {
-  "globs": ["**/*.md"],
   "ignores": ["node_modules", ".claude/worktrees"],
   "config": {
     "default": true,

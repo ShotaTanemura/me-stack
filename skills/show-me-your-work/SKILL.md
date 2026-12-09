@@ -22,7 +22,7 @@ Copy `${CLAUDE_PLUGIN_ROOT}/skills/show-me-your-work/references/decision-log-tem
 
 An example, plain-spoken so a reviewer reads it at a glance.
 
-```
+```text
 ts	phase	decision	why	evidence	result
 2026-05-24T09:02:00Z	frame	counted the work first, about 100 components and roughly 75 hours	wanted to know the size before starting a long run	commit 3a9f1c2	found 5 things to sort out before starting
 2026-05-24T09:40:00Z	harness	took screenshots of the old version before changing anything	so we can compare old against new and catch any visual change	scripts/snapshot.sh, baseline/	saved 120 reference screenshots

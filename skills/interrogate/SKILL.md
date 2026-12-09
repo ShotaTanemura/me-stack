@@ -89,7 +89,7 @@ For each finding, include:
 Present the verdict in this structure:
 
 ### Intent
->
+
 > [The stated intent paragraph from Step 2]
 
 ### Reviewers

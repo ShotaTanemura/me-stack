@@ -1,10 +1,11 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs as parseNodeArgs } from "node:util";
+
 import {
-  GhGitHubReader,
-  WatcherQueryError,
   discoverStack,
+  GhGitHubReader,
   resolveContext,
+  WatcherQueryError,
 } from "./github.ts";
 import {
   runQueued,
@@ -100,7 +101,7 @@ function convert<T>(
   key: keyof typeof VALUE_OPTIONS,
   value: string | undefined,
   parse: (value: string) => T,
-  fallback: T
+  fallback: T,
 ): T {
   if (value === undefined) return fallback;
   try {
@@ -108,7 +109,7 @@ function convert<T>(
   } catch (error) {
     if (!(error instanceof InvalidArgumentError)) throw error;
     throw new Error(
-      `option '${VALUE_OPTIONS[key]}' argument '${value}' is invalid. ${error.message}`
+      `option '${VALUE_OPTIONS[key]}' argument '${value}' is invalid. ${error.message}`,
     );
   }
 }
@@ -118,7 +119,7 @@ function usageError(io: Pick<CliRuntime, "stderr">, message: string): never {
 }
 export function parseArgs(
   argv: readonly string[],
-  io: Pick<CliRuntime, "stdout" | "stderr">
+  io: Pick<CliRuntime, "stdout" | "stderr">,
 ): CliOptions {
   let values: ReturnType<typeof parseNodeArgs>["values"];
   try {
@@ -156,7 +157,7 @@ export function parseArgs(
     const queuedStack = values["queued-stack"] === true;
     if (stack && queuedStack)
       throw new Error(
-        "option '--stack' cannot be used with option '--queued-stack'"
+        "option '--stack' cannot be used with option '--queued-stack'",
       );
     const stackPrs = convert("stack-prs", str("stack-prs"), stackPrList, null);
     if (stackPrs !== null && !queuedStack)
@@ -175,14 +176,14 @@ export function parseArgs(
           "sweep-interval",
           str("sweep-interval"),
           positiveNumber,
-          300
+          300,
         ),
         timeout: convert("timeout", str("timeout"), nonNegativeNumber, 0),
         maxQueryErrors: convert(
           "max-query-errors",
           str("max-query-errors"),
           positiveInteger,
-          5
+          5,
         ),
         allowDraft: values["allow-draft"] === true,
       },
@@ -213,7 +214,7 @@ function realRuntime(): CliRuntime {
 }
 export async function main(
   argv: readonly string[],
-  runtime: CliRuntime = realRuntime()
+  runtime: CliRuntime = realRuntime(),
 ): Promise<number> {
   let options: CliOptions;
   try {
@@ -243,7 +244,7 @@ export async function main(
     const verdict = statusQueryVerdict(
       verdictFactory(runtime.clock, options.mode),
       1,
-      error.failure
+      error.failure,
     );
     runtime.stdout(render(verdict));
     return verdict.exitCode;

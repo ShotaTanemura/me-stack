@@ -7,6 +7,10 @@
 # Usage: worktree-audit.sh [repo-path]   (defaults to the current repo)
 set -u
 
+for tool in bun jq; do
+	command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
+done
+
 repo="${1:-$(git rev-parse --show-toplevel 2>/dev/null)}"
 [ -z "$repo" ] && { echo "not in a git repo; pass a repo path" >&2; exit 1; }
 cd "$repo" || exit 1
@@ -22,7 +26,6 @@ prs=$(mktemp)
 gh pr list --author "@me" --state all --limit 1000 \
 	--json number,state,headRefName 2>/dev/null > "$prs" || echo "[]" > "$prs"
 
-# Chats of the main checkout, from Claude Code and pi, through the shared reader.
 transcripts="$(dirname "$0")/transcripts/cli.ts"
 now=$(date +%s)
 
@@ -59,13 +62,10 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r wt
 		'.[] | select(.headRefName==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	# Most recent chat whose transcript operated in this worktree. Match path
-	# followed by "/", a quote, or a backslash (JSON-escaped quote) so glint-482 does not match glint-482-r37.
 	last="-"; last_ts=0
-	last_iso=$(bun "$transcripts" list --cwd "$main_wt" --mentions-path "$wt" --subagents --limit 1 2>/dev/null \
-		| jq -r '.modified' 2>/dev/null)
-	if [ -n "$last_iso" ]; then
-		last_ts=$(printf '%s' "$last_iso" | jq -R 'fromdateiso8601')
+	last_ts=$(bun "$transcripts" list --cwd "$main_wt" --mentions-path "$wt" --subagents --limit 1 2>/dev/null \
+		| jq -r '.modified | fromdateiso8601' 2>/dev/null)
+	if [ -n "$last_ts" ]; then
 		last=$(date -r "$last_ts" '+%Y-%m-%d' 2>/dev/null || date -d "@$last_ts" '+%Y-%m-%d')
 	fi
 	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)

@@ -1,5 +1,6 @@
 export type Runtime = "claude" | "pi";
-export type Role = "user" | "assistant" | "tool_call" | "tool_result";
+export const ROLES = ["user", "assistant", "tool_call", "tool_result"] as const;
+export type Role = (typeof ROLES)[number];
 
 export interface TranscriptEvent {
   readonly runtime: Runtime;
@@ -15,9 +16,7 @@ export interface TranscriptEvent {
 
 export interface ParseResult {
   readonly events: TranscriptEvent[];
-  /** Records or content blocks that carry no conversation turn, by kind. */
   readonly skipped: Record<string, number>;
-  /** 1-based numbers of lines that are not valid JSON objects. */
   readonly malformed: number[];
 }
 

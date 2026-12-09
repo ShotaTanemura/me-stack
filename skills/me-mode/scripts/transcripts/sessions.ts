@@ -1,6 +1,8 @@
+import { createReadStream } from "node:fs";
 import { open, readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { createInterface } from "node:readline";
 
 import {
   parseClaude,
@@ -9,7 +11,6 @@ import {
   type Runtime,
 } from "./parse.ts";
 
-/** HOME, CLAUDE_CONFIG_DIR and PI_CODING_AGENT_DIR are the keys read. */
 export type Env = Readonly<Record<string, string | undefined>>;
 
 export interface SessionInfo {
@@ -17,30 +18,24 @@ export interface SessionInfo {
   readonly id: string;
   readonly file: string;
   readonly project: string;
-  readonly cwd?: string;
+  readonly cwd?: string | undefined;
   readonly modified: string;
   readonly kind: "session" | "subagent";
-  readonly parent?: string;
+  readonly parent?: string | undefined;
 }
 
 export interface ListOptions {
-  readonly runtime?: Runtime;
-  readonly cwd?: string;
-  readonly sinceMs?: number;
-  readonly mentionsPath?: string;
-  readonly subagents?: boolean;
+  readonly runtime?: Runtime | undefined;
+  readonly cwd?: string | undefined;
+  readonly sinceMs?: number | undefined;
+  readonly mentionsPath?: string | undefined;
+  readonly subagents?: boolean | undefined;
   readonly limit: number;
 }
 
-interface Candidate {
-  readonly runtime: Runtime;
-  readonly id: string;
-  readonly file: string;
-  readonly project: string;
+type Candidate = Omit<SessionInfo, "cwd" | "modified"> & {
   readonly mtimeMs: number;
-  readonly kind: "session" | "subagent";
-  readonly parent?: string;
-}
+};
 
 export function roots(env: Env): Record<Runtime, string> {
   const home = env.HOME ?? homedir();
@@ -86,6 +81,7 @@ async function discover(
   env: Env,
   runtime: Runtime | undefined,
   subagents: boolean,
+  claudeProject?: string,
 ): Promise<Candidate[]> {
   const dirs = roots(env);
   const found: (Candidate | undefined)[] = [];
@@ -93,6 +89,12 @@ async function discover(
     if (runtime !== undefined && runtime !== kind) continue;
     for (const project of await entries(dirs[kind])) {
       if (!project.isDirectory()) continue;
+      if (
+        kind === "claude" &&
+        claudeProject !== undefined &&
+        project.name !== claudeProject
+      )
+        continue;
       const projectDir = join(dirs[kind], project.name);
       for (const entry of await entries(projectDir)) {
         const path = join(projectDir, entry.name);
@@ -143,25 +145,28 @@ async function prefix(file: string): Promise<string> {
 }
 
 async function readCwd(file: string): Promise<string | undefined> {
-  for (const line of (await prefix(file)).split("\n")) {
-    try {
-      const value: unknown = JSON.parse(line);
-      const cwd = (value as { cwd?: unknown } | null)?.cwd;
-      if (typeof cwd === "string") return cwd;
-    } catch {
-      // A truncated last line or a malformed one: keep looking.
+  const lines = createInterface({ input: createReadStream(file) });
+  try {
+    for await (const line of lines) {
+      try {
+        const value: unknown = JSON.parse(line);
+        const cwd = (value as { cwd?: unknown } | null)?.cwd;
+        if (typeof cwd === "string") return cwd;
+      } catch {
+        continue;
+      }
     }
+    return undefined;
+  } finally {
+    lines.close();
   }
-  return undefined;
 }
 
-// The path must end a token: "wt-1" must not match "wt-1-r2". The quote and
-// backslash forms are how a path ends inside JSON text.
+const PATH_TERMINATORS = ["/", '"', "\\"];
+
 async function mentions(file: string, path: string): Promise<boolean> {
-  const text = await readFile(file, "utf8");
-  return [`${path}/`, `${path}"`, `${path}\\`].some((needle) =>
-    text.includes(needle),
-  );
+  const bytes = await readFile(file);
+  return PATH_TERMINATORS.some((end) => bytes.includes(path + end));
 }
 
 export async function listSessions(
@@ -169,23 +174,22 @@ export async function listSessions(
   options: ListOptions,
 ): Promise<SessionInfo[]> {
   const wanted = options.cwd === undefined ? undefined : resolve(options.cwd);
-  const all = await discover(env, options.runtime, options.subagents ?? false);
+  const all = await discover(
+    env,
+    options.runtime,
+    options.subagents ?? false,
+    wanted === undefined ? undefined : claudeSlug(wanted),
+  );
   const recent = all
     .filter(
       (c) => options.sinceMs === undefined || c.mtimeMs >= options.sinceMs,
-    )
-    .filter(
-      (c) =>
-        wanted === undefined ||
-        c.runtime === "pi" ||
-        c.project === claudeSlug(wanted),
     )
     .sort((a, b) => b.mtimeMs - a.mtimeMs);
   const result: SessionInfo[] = [];
   for (const c of recent) {
     if (result.length >= options.limit) break;
     const cwd = await readCwd(c.file);
-    if (wanted !== undefined && c.runtime === "pi" && cwd !== wanted) continue;
+    if (wanted !== undefined && cwd !== wanted) continue;
     if (
       options.mentionsPath !== undefined &&
       !(await mentions(c.file, options.mentionsPath))
@@ -197,10 +201,10 @@ export async function listSessions(
       id: c.id,
       file: c.file,
       project: c.project,
-      ...(cwd === undefined ? {} : { cwd }),
+      cwd,
       modified: new Date(c.mtimeMs).toISOString().replace(/\.\d+Z$/, "Z"),
       kind: c.kind,
-      ...(c.parent === undefined ? {} : { parent: c.parent }),
+      parent: c.parent,
     });
   }
   return result;

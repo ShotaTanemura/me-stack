@@ -20,7 +20,7 @@ Examples of the pattern:
 - User describes a flaky test the agent could have queried via an observability MCP. Routing: the debugging skill should mention the observability MCP.
 - User links a chat thread the agent could have fetched via a chat MCP. Routing: the relevant skill should mention the chat MCP.
 
-Read the active transcript at <ABSOLUTE_PATH> with `bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts read <ABSOLUTE_PATH>` (or use the digest below if no path is given).
+Read the active transcript at <ABSOLUTE_PATH> with `bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts read <ABSOLUTE_PATH> --limit 100000 --max-chars 20000` (or use the digest below if no path is given).
 
 Scan for:
 

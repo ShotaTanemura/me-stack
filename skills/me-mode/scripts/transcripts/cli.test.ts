@@ -428,6 +428,25 @@ describe("list", () => {
     expect(await ids("--limit", "1")).toEqual(["cccc-3333"]);
   });
 
+  it("keeps two directories that share a Claude project slug apart", async () => {
+    const root = home();
+    const project = join(root, ".claude/projects/-a-b-c");
+    write(join(project, "one.jsonl"), [{ type: "user", cwd: "/a/b-c" }]);
+    write(join(project, "two.jsonl"), [{ type: "user", cwd: "/a/b/c" }]);
+    const { json } = await run(["list", "--cwd", "/a/b-c"], { HOME: root });
+    expect(json.map((row) => row["id"])).toEqual(["one"]);
+  });
+
+  it("finds the cwd of a session whose first record is larger than 64 KB", async () => {
+    const root = home();
+    write(join(root, ".claude/projects/-big/big.jsonl"), [
+      { type: "user", message: { content: "x".repeat(100_000) } },
+      { type: "user", cwd: "/big" },
+    ]);
+    const { json } = await run(["list", "--cwd", "/big"], { HOME: root });
+    expect(json.map((row) => row["id"])).toEqual(["big"]);
+  });
+
   it("matches a mentioned path only at a path boundary, and lists subagent logs on request", async () => {
     const { env, root } = fixture();
     const project = join(root, ".claude/projects/-work-app");

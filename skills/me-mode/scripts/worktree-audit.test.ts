@@ -39,8 +39,6 @@ function put(path: string, text: string, mtime: Date) {
   utimesSync(path, mtime, mtime);
 }
 
-// Builds a repo with worktrees wt-1, wt-1-r2, wt-2 ... and returns the audit table
-// as [name, merged, dirty, remote, pr, lastChat, bucket] rows.
 function audit(
   names: readonly string[],
   seed: (ctx: {
@@ -114,24 +112,28 @@ describe("worktree-audit LAST_CHAT", () => {
     const today = new Date().toISOString().slice(0, 10);
     const rows = audit(
       ["wt-1", "wt-1-r2", "wt-3", "wt-4", "wt-5"],
-      ({ home, slug, wt }) => {
+      ({ home, repo, slug, wt }) => {
         const project = join(home, ".claude/projects", slug);
         put(
           join(project, "a.jsonl"),
-          `{"cwd":"${wt("wt-1")}/src"}\n`,
+          `{"cwd":"${repo}","x":"${wt("wt-1")}/src"}\n`,
           new Date("2020-03-04T12:00:00Z"),
         );
         put(
           join(project, "b.jsonl"),
-          `{"cwd":"${wt("wt-1-r2")}/src"}\n`,
+          `{"cwd":"${repo}","x":"${wt("wt-1-r2")}/src"}\n`,
           new Date("2024-01-02T12:00:00Z"),
         );
         put(
           join(project, "c", "subagents", "agent-9.jsonl"),
-          `{"path":"${wt("wt-3")}\\"}\n`,
+          `${JSON.stringify({ cwd: repo, x: JSON.stringify({ p: wt("wt-3") }) })}\n`,
           new Date("2022-07-08T12:00:00Z"),
         );
-        put(join(project, "d.jsonl"), `{"cwd":"${wt("wt-4")}"}\n`, new Date());
+        put(
+          join(project, "d.jsonl"),
+          `{"cwd":"${repo}","x":"${wt("wt-4")}"}\n`,
+          new Date(),
+        );
       },
     );
     expect(rows).toEqual([

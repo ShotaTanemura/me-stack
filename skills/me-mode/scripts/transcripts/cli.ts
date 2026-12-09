@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 
-import type { Role, Runtime } from "./parse.ts";
+import { type Role, ROLES, type Runtime } from "./parse.ts";
 import {
   type Env,
   listSessions,
@@ -31,13 +31,6 @@ Commands:
                         skipped record kinds, malformed lines and nextOffset.
 `;
 
-const ROLES: readonly Role[] = [
-  "user",
-  "assistant",
-  "tool_call",
-  "tool_result",
-];
-
 class UsageError extends Error {}
 
 function integer(name: string, value: string | undefined, fallback: number) {
@@ -55,7 +48,7 @@ function since(value: string | undefined, now: number): number | undefined {
     ];
     return now - Number(relative[1]) * unit;
   }
-  const date = Date.parse(value);
+  const date = /^\d{4}-\d\d-\d\d/.test(value) ? Date.parse(value) : NaN;
   if (Number.isNaN(date))
     throw new UsageError(`--since '${value}' is not a duration or date`);
   return date;
@@ -71,13 +64,14 @@ function runtime(value: string | undefined): Runtime | undefined {
 
 function roles(value: string | undefined): ReadonlySet<Role> {
   if (value === undefined) return new Set(ROLES);
-  const chosen = value.split(",").map((role) => role.trim());
-  const bad = chosen.find(
-    (role) => !(ROLES as readonly string[]).includes(role),
-  );
-  if (bad !== undefined)
-    throw new UsageError(`--roles has unknown role '${bad}'`);
-  return new Set(chosen as Role[]);
+  const chosen = new Set<Role>();
+  for (const name of value.split(",").map((role) => role.trim())) {
+    const role = ROLES.find((known) => known === name);
+    if (role === undefined)
+      throw new UsageError(`--roles has unknown role '${name}'`);
+    chosen.add(role);
+  }
+  return chosen;
 }
 
 function cut(text: string, max: number): string {
@@ -109,25 +103,18 @@ export async function main(
       },
     });
     const [command, ...rest] = positionals;
-    if (values.help || command === undefined) {
-      return {
-        code: values.help ? 0 : 2,
-        out: values.help ? HELP : "",
-        err: values.help ? "" : HELP,
-      };
-    }
+    if (values.help) return { code: 0, out: HELP, err: "" };
+    if (command === undefined) return { code: 2, out: "", err: HELP };
     if (command === "list") {
       if (rest.length > 0) throw new UsageError("list takes no arguments");
       const sinceMs = since(values.since, now);
       const runtimeName = runtime(values.runtime);
       const sessions = await listSessions(env, {
-        ...(runtimeName === undefined ? {} : { runtime: runtimeName }),
-        ...(values.cwd === undefined ? {} : { cwd: values.cwd }),
-        ...(sinceMs === undefined ? {} : { sinceMs }),
-        ...(values["mentions-path"] === undefined
-          ? {}
-          : { mentionsPath: values["mentions-path"] }),
-        subagents: values.subagents ?? false,
+        runtime: runtimeName,
+        cwd: values.cwd,
+        sinceMs,
+        mentionsPath: values["mentions-path"],
+        subagents: values.subagents,
         limit: integer("limit", values.limit, 20),
       });
       return { code: 0, out: lines(sessions), err: "" };

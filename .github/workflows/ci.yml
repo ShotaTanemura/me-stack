@@ -44,6 +44,8 @@ jobs:
         run: bun run knip
       - name: Skill lint
         run: bun run lint:skills
+      - name: Version lint
+        run: bun run lint:versions
       - name: Markdown lint
         run: bun run lint:md
       - name: Prose lint

@@ -1,6 +1,6 @@
 {
   "name": "me-stack",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,8 +14,9 @@
     "smoke": "bun scripts/smoke/run.ts",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "lint:prose": "mise x vale -- vale skills agents docs README.md GLOSSARY.md",
+    "lint:versions": "bun scripts/check-versions.ts",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:md && bun run lint:prose"
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:versions && bun run lint:md && bun run lint:prose"
   },
   "dependencies": {
     "pi-claude-compat": "git+https://github.com/ShotaTanemura/pi-extensions.git#79a5392c23e0d17359eac5eecb9af01f505ebf1bb4c23d4212574c922c2cf8dd"

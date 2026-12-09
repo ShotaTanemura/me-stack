@@ -113,6 +113,34 @@ A small model can skip a step and fail a scenario that the runtime handles fine.
 
 Whether `${CLAUDE_PLUGIN_ROOT}` expands in a Claude Code bash call is unconfirmed. If `plugin-root` and `own-session` fail only on `claude`, check that first.
 
+## Releasing
+
+Releases come from [release-please](https://github.com/googleapis/release-please). It reads the Conventional Commit messages on `main` and keeps one open release PR. Merging that PR bumps the version, updates `CHANGELOG.md`, tags the merge commit and creates a GitHub release.
+
+The version lives in `package.json` and `.claude-plugin/plugin.json`. The release PR changes both together. `bun run lint:versions` fails when they differ, or when `release-please-config.json` stops listing a file that carries a version.
+
+The version is 0.x and the config sets `bump-minor-pre-major`, so a breaking change bumps the minor number, not the major one.
+
+| Commit type | Effect |
+| --- | --- |
+| `feat` | Minor bump, listed under Features |
+| `fix` | Patch bump, listed under Bug fixes |
+| `!` after the type, or a `BREAKING CHANGE:` footer | Minor bump while the version is below 1.0.0 |
+| `perf`, `revert`, `docs` | Listed in the changelog when a release happens, and do not start one alone |
+| `refactor`, `test`, `build`, `ci`, `chore`, `style` | Left out of the changelog |
+
+To release, review the open release PR and merge it. Edit the PR's changelog text first if a line reads badly. To skip a release, leave the PR open. The next merge to `main` updates it.
+
+The workflow needs the repository setting that lets GitHub Actions create pull requests. Turn on "Allow GitHub Actions to create and approve pull requests" under Settings, Actions, General.
+
+Each release carries a tag such as `v0.2.0`. Pin pi to a release by adding the tag to the install source.
+
+```bash
+pi install git:github.com/ShotaTanemura/me-stack@v0.2.0
+```
+
+Claude Code reads the plugin version from `.claude-plugin/plugin.json`, so a marketplace install tracks the same number.
+
 ## Status
 
 Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`. Phase 3 (scripts and transcripts): the dependency-free `watch-pr` and `orch` Bun tools, `recall`, `reflect`, `show-me-your-work`, `create-verification-skill`, `maintain-verification-skill`, `me-help`.

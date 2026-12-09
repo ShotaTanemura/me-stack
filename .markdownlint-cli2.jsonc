@@ -1,5 +1,6 @@
 {
-  "ignores": ["node_modules", ".claude/worktrees"],
+  // release-please writes CHANGELOG.md with its own bullet and heading style.
+  "ignores": ["node_modules", ".claude/worktrees", "CHANGELOG.md"],
   "config": {
     "default": true,
     // Skill prose is one sentence per line, so wrapping at 80 columns would split sentences.

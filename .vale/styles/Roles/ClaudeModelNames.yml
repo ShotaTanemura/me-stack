@@ -6,4 +6,4 @@ scope: raw
 ignorecase: true
 tokens:
   # Agent frontmatter keeps a Claude alias in its model key (ADR 0003).
-  - "(?<!(?m:^)model: )(?:opus|sonnet|haiku|fable)"
+  - "(?<!(?m:^)(?-i:model: ))(?:opus|sonnet|haiku|fable)"

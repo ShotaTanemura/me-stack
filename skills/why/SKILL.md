@@ -81,7 +81,7 @@ Launch all matching investigators in a single message so they run concurrently. 
 Subagent config (each):
 
 - `subagent_type`: `general-purpose`, so the investigator can reach MCP tools. Investigators still shouldn't write anything.
-- `model`: the `worker` role
+- Model role: `worker`
 
 Each investigator gets:
 
@@ -125,7 +125,7 @@ If your scope assessment suggests a single-commit trivial target where the PR de
 Spawn one synthesizer subagent:
 
 - `subagent_type`: `general-purpose`, because the synthesizer's quality check spot-verifies citations, which can require MCP access.
-- `model`: the `judge` role
+- Model role: `judge`
 
 The synthesizer gets:
 

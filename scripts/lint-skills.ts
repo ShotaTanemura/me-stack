@@ -61,11 +61,7 @@ const DETECTORS: Detector[] = [
   { mechanic: "Agent subagent_type", content: [/subagent_type/] },
   {
     mechanic: "Agent model",
-    content: [
-      /\bmodel: ?`?"?(opus|sonnet|haiku)\b/,
-      /\b(opus|sonnet|haiku)`? model\b/,
-      ROLE_NAME,
-    ],
+    content: [/\bmodel: ?`?"?(opus|sonnet|haiku|fable)\b/, ROLE_NAME],
   },
   { mechanic: "Agent run_in_background", content: [/run_in_background/] },
   {

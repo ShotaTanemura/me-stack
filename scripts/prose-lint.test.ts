@@ -94,6 +94,11 @@ const flagged: [string, string, string[]][] = [
     "Spawn it with `model: haiku`.\n",
     ["haiku"],
   ],
+  [
+    "Claude model name after a capitalized Model label",
+    "Model: Opus is fine here.\n",
+    ["Opus"],
+  ],
 ];
 
 const clean: [string, string][] = [

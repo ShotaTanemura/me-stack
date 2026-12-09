@@ -9,8 +9,8 @@ tokens:
   - delv(?:e[sd]?|ing)
   - enduring
   - enhanc(?:e[sd]?|ing|ements?)
-  - foster(?:s|ed|ing)?
-  - garner(?:s|ed|ing)?
+  - foster(?:ed|ing)
+  - garner(?:s|ed|ing)
   - interplay
   - intricate
   - pivotal

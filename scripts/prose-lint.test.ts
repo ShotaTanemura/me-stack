@@ -35,6 +35,7 @@ function vale(markdown: string) {
     ],
     { stdout: "pipe", stderr: "pipe", cwd: join(import.meta.dirname, "..") },
   );
+  if (result.exitCode > 1) throw new Error(result.stderr.toString());
   const parsed = JSON.parse(result.stdout.toString() || "{}") as Record<
     string,
     Alert[]
@@ -54,6 +55,16 @@ const flagged: [string, string, string[]][] = [
     "colon connector after a parenthesis",
     "Phase 1 (the core) is done: there is more to do.\n",
     ["Phase 1 (the core) is done: there"],
+  ],
+  [
+    "colon after exactly four words",
+    "It works well here: it is fine.\n",
+    ["It works well here: it"],
+  ],
+  [
+    "capitalized pronoun after the colon",
+    "The tool is strict about input: It rejects bad files.\n",
+    ["The tool is strict about input: It"],
   ],
   [
     "banned words",
@@ -79,6 +90,7 @@ const clean: [string, string][] = [
     "colon before an inline list",
     "Skip these details: specific SHAs, paths, and counts.\n",
   ],
+  ["colon after three words", "It works well: it is fine.\n"],
   ["label colon", "**Reply:** it is the brief, to the contract above.\n"],
   ["heading", "## Pick the mode first: it is a guide for all\n"],
   ["table cell", "| a | b |\n| - | - |\n| one two three four: it is | six |\n"],

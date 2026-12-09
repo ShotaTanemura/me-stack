@@ -2,6 +2,7 @@ extends: existence
 message: "Unslop rule 14: a colon connects two clauses in '%s'. Rewrite so the point stands without it."
 level: error
 nonword: true
+ignorecase: true
 scope:
   - paragraph
   - list

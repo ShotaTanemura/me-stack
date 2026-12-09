@@ -15,7 +15,8 @@ Output is JSON lines. Both runtimes are read unless --runtime narrows it.
 
 Commands:
   list                  sessions, newest first
-    --cwd <path>        only sessions started in this directory
+    --cwd <path>        only this directory's sessions (Claude Code matches its
+                        project directory, pi matches the recorded cwd)
     --since <when>      only sessions modified since 7d, 12h, 30m or an ISO date
     --runtime <name>    claude or pi
     --mentions-path <p> only files that name this path (not a longer path)

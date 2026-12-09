@@ -429,34 +429,17 @@ describe("list", () => {
     expect(await ids("--limit", "1")).toEqual(["cccc-3333"]);
   });
 
-  it("keeps two directories that share a Claude project slug apart", async () => {
-    const root = home();
-    const project = join(root, ".claude/projects/-a-b-c");
-    write(join(project, "one.jsonl"), [{ type: "user", cwd: "/a/b-c" }]);
-    write(join(project, "two.jsonl"), [{ type: "user", cwd: "/a/b/c" }]);
-    const { json } = await run(["list", "--cwd", "/a/b-c"], { HOME: root });
-    expect(json.map((row) => row["id"])).toEqual(["one"]);
-  });
-
-  it("finds the cwd of a session whose first record is larger than 64 KB", async () => {
-    const root = home();
-    write(join(root, ".claude/projects/-big/big.jsonl"), [
-      { type: "user", message: { content: "x".repeat(100_000) } },
-      { type: "user", cwd: "/big" },
-    ]);
-    const { json } = await run(["list", "--cwd", "/big"], { HOME: root });
-    expect(json.map((row) => row["id"])).toEqual(["big"]);
-  });
-
   it.skipIf(process.getuid?.() === 0)(
     "skips a session file it cannot read",
     async () => {
       const root = home();
       const project = join(root, ".claude/projects/-p");
-      write(join(project, "ok.jsonl"), [{ type: "user", cwd: "/p" }]);
-      write(join(project, "locked.jsonl"), [{ type: "user", cwd: "/p" }]);
+      write(join(project, "ok.jsonl"), [{ type: "user", x: "/p/a" }]);
+      write(join(project, "locked.jsonl"), [{ type: "user", x: "/p/a" }]);
       chmodSync(join(project, "locked.jsonl"), 0o000);
-      const { json } = await run(["list", "--cwd", "/p"], { HOME: root });
+      const { json } = await run(["list", "--mentions-path", "/p"], {
+        HOME: root,
+      });
       expect(json.map((row) => row["id"])).toEqual(["ok"]);
     },
   );

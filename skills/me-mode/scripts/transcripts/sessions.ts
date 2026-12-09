@@ -38,7 +38,7 @@ type Candidate = Omit<SessionInfo, "cwd" | "modified"> & {
 };
 
 export function roots(env: Env): Record<Runtime, string> {
-  const home = env.HOME ?? homedir();
+  const home = env.HOME || homedir();
   return {
     claude: join(env.CLAUDE_CONFIG_DIR || join(home, ".claude"), "projects"),
     pi: join(env.PI_CODING_AGENT_DIR || join(home, ".pi", "agent"), "sessions"),
@@ -197,9 +197,7 @@ export async function listSessions(
   for (const c of recent) {
     if (result.length >= options.limit) break;
     const cwd = await readCwd(c.file);
-    // Worktree subagents log the worktree as cwd but sit in the parent's project directory.
-    if (wanted !== undefined && c.kind === "session" && cwd !== wanted)
-      continue;
+    if (wanted !== undefined && c.runtime === "pi" && cwd !== wanted) continue;
     if (
       options.mentionsPath !== undefined &&
       !(await mentions(c.file, options.mentionsPath))

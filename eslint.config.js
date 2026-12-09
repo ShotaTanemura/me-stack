@@ -18,9 +18,6 @@ export default tseslint.config(
       // Async test doubles implement promise-returning interfaces without awaiting.
       "@typescript-eslint/require-await": "off",
       "@typescript-eslint/consistent-type-imports": "error",
-      // The scripts guard indexed access and parsed input defensively, and
-      // noUncheckedIndexedAccess is off, so the rule flags those guards.
-      "@typescript-eslint/no-unnecessary-condition": "off",
       "no-empty": ["error", { allowEmptyCatch: true }],
       "@typescript-eslint/no-unused-vars": [
         "error",

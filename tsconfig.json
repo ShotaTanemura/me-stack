@@ -7,9 +7,6 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    // The scripts index argv and arrays by position throughout. Guarding each
-    // site is a rewrite, not a toolchain change.
-    "noUncheckedIndexedAccess": false,
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,

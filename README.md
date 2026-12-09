@@ -78,7 +78,7 @@ The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads i
 
 The gate reports an error in three more cases.
 
-- An entry names a mechanic that is `partial` or `full`, or one that is not in the snapshot. This happens after a pi-claude-compat bump that adds support. Delete the entry in the same PR as the bump.
+- An entry names a mechanic that is `partial` or `full`, or one that is not in the snapshot. This happens after a pi-claude-compat bump that adds support. Delete the entry in the same PR as the bump. A warning would sit unread while the claim went out of date, so this is an error.
 - Two entries name the same mechanic.
 - `pi/covered.json` is not an array of entries with those three string fields.
 

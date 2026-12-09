@@ -14,8 +14,6 @@ export interface Outcome {
   readonly answer: string;
 }
 
-// Claude Code passes the model that ADR 0003 maps a role to, and pi accepts
-// either spelling, so both fold into one role name.
 const ROLE_OF: [RegExp, ModelRole][] = [
   [/judge|opus/, "judge"],
   [/worker|sonnet/, "worker"],

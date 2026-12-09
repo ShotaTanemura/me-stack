@@ -104,7 +104,7 @@ async function execute(
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
-    child.kill();
+    child.kill("SIGKILL");
   }, options.timeoutMs);
   const code = await child.exited;
   clearTimeout(timer);
@@ -159,7 +159,9 @@ async function runOne(
     if (problem !== undefined) {
       return { scenario: scenario.id, runtime, failures: [problem] };
     }
-    const events = await readBack(runtime, cwd, options);
+    const events = await readBack(runtime, cwd, options).catch(
+      (error: Error) => `reading the session failed: ${error.message}`,
+    );
     if (typeof events === "string") {
       return { scenario: scenario.id, runtime, failures: [events] };
     }
@@ -235,8 +237,9 @@ if (import.meta.main) {
       },
       strict: true,
     });
-    if (!(Number(values.timeout) > 0)) {
-      throw new Error("--timeout must be a positive number of seconds");
+    const seconds = Number(values.timeout);
+    if (!(seconds > 0 && seconds <= 86_400)) {
+      throw new Error("--timeout must be between 1 and 86400 seconds");
     }
     const ids = pick(
       values.scenario,
@@ -252,7 +255,7 @@ if (import.meta.main) {
         piBin: values["pi-bin"],
         claudeModel: values["claude-model"],
         piModel: values["pi-model"],
-        timeoutMs: Number(values.timeout) * 1000,
+        timeoutMs: seconds * 1000,
         dryRun: values["dry-run"],
         env: process.env,
       },

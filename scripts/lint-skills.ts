@@ -276,9 +276,6 @@ function parseCoverage(text: string): Coverage[] {
   });
 }
 
-// A stale entry is an error, not a warning. When a pi-extensions bump moves a
-// mechanic to partial or full, a warning would sit unread while the claim goes
-// out of date, so the failure forces the entry out in the same PR as the bump.
 function parityGate(
   root: string,
   rows: ParityRow[],

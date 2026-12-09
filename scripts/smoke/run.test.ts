@@ -239,13 +239,16 @@ describe("command line", () => {
     expect(result.exitCode).toBe(0);
   });
 
-  it("rejects a timeout that is not a positive number", () => {
-    const result = run("--timeout", "abc");
-    expect(result.stderr.toString()).toBe(
-      "smoke: --timeout must be a positive number of seconds\n",
-    );
-    expect(result.exitCode).toBe(2);
-  });
+  it.each(["abc", "0", "Infinity", "99999999999"])(
+    "rejects the timeout %s",
+    (value) => {
+      const result = run("--timeout", value);
+      expect(result.stderr.toString()).toBe(
+        "smoke: --timeout must be between 1 and 86400 seconds\n",
+      );
+      expect(result.exitCode).toBe(2);
+    },
+  );
 
   it("rejects an unknown scenario", () => {
     const result = run("--scenario", "nope");

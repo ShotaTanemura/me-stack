@@ -70,6 +70,11 @@ const flagged: [string, string, string[]][] = [
     ["The tool is strict about input: It"],
   ],
   [
+    "first-person pronoun after the colon",
+    "The tool is strict about input: I reject bad files.\n",
+    ["The tool is strict about input: I"],
+  ],
+  [
     "banned words",
     "We additionally delve into the crucial enhancements of paradigms.\n",
     ["additionally", "delve", "crucial", "enhancements", "paradigms"],

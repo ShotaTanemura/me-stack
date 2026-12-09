@@ -257,7 +257,9 @@ function currentRepo(): string {
     if (result.exitCode === 0 && basename(common) === ".git") {
       return dirname(common);
     }
-  } catch {}
+  } catch {
+    // git is not installed, so fall back to the working directory.
+  }
   return process.cwd();
 }
 

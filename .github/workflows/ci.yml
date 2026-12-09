@@ -40,5 +40,7 @@ jobs:
         run: bun test
       - name: Dead code and dependencies
         run: bun run knip
+      - name: Skill lint
+        run: bun run lint:skills
       - name: Lint workflows
         uses: raven-actions/actionlint@v2

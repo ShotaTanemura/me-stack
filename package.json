@@ -10,8 +10,9 @@
     "commitlint": "commitlint",
     "test": "bun test",
     "knip": "knip",
+    "lint:skills": "bun scripts/lint-skills.ts",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip"
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

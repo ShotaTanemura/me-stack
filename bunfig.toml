@@ -4,4 +4,4 @@ sortImports = true
 sortPackageJson = true
 
 [test]
-root = "skills"
+root = "."

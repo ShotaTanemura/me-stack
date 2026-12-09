@@ -158,6 +158,8 @@ async function readCwd(file: string): Promise<string | undefined> {
       }
     }
     return undefined;
+  } catch {
+    return undefined;
   } finally {
     lines.close();
     stream.destroy();
@@ -167,8 +169,12 @@ async function readCwd(file: string): Promise<string | undefined> {
 const PATH_TERMINATORS = ["/", '"', "\\"];
 
 async function mentions(file: string, path: string): Promise<boolean> {
-  const bytes = await readFile(file);
-  return PATH_TERMINATORS.some((end) => bytes.includes(path + end));
+  try {
+    const bytes = await readFile(file);
+    return PATH_TERMINATORS.some((end) => bytes.includes(path + end));
+  } catch {
+    return false;
+  }
 }
 
 export async function listSessions(

@@ -24,7 +24,7 @@ Commands:
   read <session>        events of one session, in order
                         <session> is an id, an unambiguous id prefix, or a file
     --roles <a,b>       user, assistant, tool_call, tool_result (default all)
-    --offset <n>        skip the first n events (default 0)
+    --offset <n>        skip the first n events after --roles (default 0)
     --limit <n>         events to print (default 200)
     --max-chars <n>     cut each text to n characters (default 2000)
                         The last line is {"summary": ...} with the totals,

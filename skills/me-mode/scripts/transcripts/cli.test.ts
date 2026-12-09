@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -446,6 +447,19 @@ describe("list", () => {
     const { json } = await run(["list", "--cwd", "/big"], { HOME: root });
     expect(json.map((row) => row["id"])).toEqual(["big"]);
   });
+
+  it.skipIf(process.getuid?.() === 0)(
+    "skips a session file it cannot read",
+    async () => {
+      const root = home();
+      const project = join(root, ".claude/projects/-p");
+      write(join(project, "ok.jsonl"), [{ type: "user", cwd: "/p" }]);
+      write(join(project, "locked.jsonl"), [{ type: "user", cwd: "/p" }]);
+      chmodSync(join(project, "locked.jsonl"), 0o000);
+      const { json } = await run(["list", "--cwd", "/p"], { HOME: root });
+      expect(json.map((row) => row["id"])).toEqual(["ok"]);
+    },
+  );
 
   it("matches a mentioned path only at a path boundary, and lists subagent logs on request", async () => {
     const { env, root } = fixture();

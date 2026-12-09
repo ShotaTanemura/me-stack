@@ -41,6 +41,13 @@ type PiStatus = "full" | "partial" | "missing";
 interface Mechanic {
   name: string;
   status: PiStatus;
+  note?: string;
+}
+
+interface Coverage {
+  mechanic: string;
+  coveredBy: string;
+  test: string;
 }
 
 interface Snapshot {
@@ -121,6 +128,7 @@ interface ParityRow {
   status: PiStatus;
   files: string[];
   unused?: string;
+  note?: string;
 }
 
 interface SourceFile {
@@ -234,7 +242,7 @@ function checkDetectorCoverage(mechanics: Mechanic[]): string[] {
 }
 
 function parityReport(tree: SourceFile[], mechanics: Mechanic[]): ParityRow[] {
-  return mechanics.map(({ name, status }) => {
+  return mechanics.map(({ name, status, note }) => {
     const detector = DETECTORS.find((d) => d.mechanic === name);
     const files = tree
       .filter(
@@ -244,9 +252,85 @@ function parityReport(tree: SourceFile[], mechanics: Mechanic[]): ParityRow[] {
       )
       .map(({ file }) => file);
     const row: ParityRow = { mechanic: name, status, files };
+    if (note !== undefined) row.note = note;
     if (detector?.unused !== undefined) row.unused = detector.unused;
     return row;
   });
+}
+
+function parseCoverage(text: string): Coverage[] {
+  const parsed: unknown = JSON.parse(text);
+  if (!Array.isArray(parsed)) throw new Error("expected an array of entries");
+  return parsed.map((entry: unknown, index) => {
+    const { mechanic, coveredBy, test } = (entry ?? {}) as Partial<Coverage>;
+    if (
+      typeof mechanic !== "string" ||
+      typeof coveredBy !== "string" ||
+      typeof test !== "string"
+    ) {
+      throw new Error(
+        `entry ${index} needs string fields mechanic, coveredBy and test`,
+      );
+    }
+    return { mechanic, coveredBy, test };
+  });
+}
+
+// A stale entry is an error, not a warning. When a pi-extensions bump moves a
+// mechanic to partial or full, a warning would sit unread while the claim goes
+// out of date, so the failure forces the entry out in the same PR as the bump.
+function parityGate(
+  root: string,
+  rows: ParityRow[],
+  coverage: Coverage[],
+): { lines: string[]; errors: string[] } {
+  const errors: string[] = [];
+  const lines: string[] = [];
+  const seen = new Set<string>();
+  for (const { mechanic, coveredBy, test } of coverage) {
+    const row = rows.find((r) => r.mechanic === mechanic);
+    if (seen.has(mechanic)) {
+      errors.push(`"${mechanic}" has more than one coverage entry`);
+    } else if (row === undefined) {
+      errors.push(
+        `stale coverage: "${mechanic}" is not in the mechanics snapshot`,
+      );
+    } else if (row.status !== "missing") {
+      errors.push(
+        `stale coverage: "${mechanic}" is ${row.status} in pi, remove its entry`,
+      );
+    }
+    seen.add(mechanic);
+    for (const [label, path] of [
+      ["coveredBy", coveredBy],
+      ["test", test],
+    ] as const) {
+      if (!existsSync(resolve(root, path))) {
+        errors.push(
+          `coverage for "${mechanic}": ${label} "${path}" does not exist`,
+        );
+      }
+    }
+    if (row?.status === "missing") {
+      lines.push(`covered: ${mechanic} by ${coveredBy}, test ${test}`);
+    }
+  }
+  for (const row of rows) {
+    if (row.files.length === 0) continue;
+    if (row.status === "partial") {
+      lines.push(
+        `partial: ${row.mechanic}, ${row.files.length} files: ${row.note ?? "no gap note"}`,
+      );
+    } else if (
+      row.status === "missing" &&
+      !coverage.some((c) => c.mechanic === row.mechanic)
+    ) {
+      errors.push(
+        `uncovered: ${row.mechanic} is missing in pi and ${row.files.length} files use it (${row.files.slice(0, 3).join(", ")}). Cover it in pi/ and record it in pi/covered.json, or stop using it`,
+      );
+    }
+  }
+  return { lines, errors };
 }
 
 function formatReport(rows: ParityRow[], perFile: boolean): string {
@@ -296,6 +380,7 @@ function main(): number {
         type: "string",
         default: join(repo, "pi", "mechanics.snapshot.json"),
       },
+      covered: { type: "string" },
       files: { type: "boolean", default: false },
     },
     strict: true,
@@ -315,13 +400,29 @@ function main(): number {
     console.log(`${file}: ${message}`);
   }
   console.log(`spec errors: ${findings.length}`);
+  const rows = parityReport(tree, snapshot.mechanics);
   console.log(
-    `\nparity report (report only, never fails), mechanics from pi-extensions ${snapshot.source.sha.slice(0, 7)}\n`,
+    `\nparity report, mechanics from pi-extensions ${snapshot.source.sha.slice(0, 7)}\n`,
   );
-  console.log(
-    formatReport(parityReport(tree, snapshot.mechanics), values.files),
+  console.log(formatReport(rows, values.files));
+  const coveredPath = resolve(
+    values.covered ?? join(root, "pi", "covered.json"),
   );
-  return findings.length === 0 ? 0 : 1;
+  let covered: Coverage[] = [];
+  try {
+    if (existsSync(coveredPath)) {
+      covered = parseCoverage(readFileSync(coveredPath, "utf8"));
+    }
+  } catch (error) {
+    console.log(`error: ${coveredPath}: ${(error as Error).message}`);
+    return 1;
+  }
+  const gate = parityGate(root, rows, covered);
+  console.log("\nparity gate");
+  for (const line of gate.lines) console.log(line);
+  for (const error of gate.errors) console.log(`error: ${error}`);
+  console.log(`parity errors: ${gate.errors.length}`);
+  return findings.length === 0 && gate.errors.length === 0 ? 0 : 1;
 }
 
 process.exit(main());

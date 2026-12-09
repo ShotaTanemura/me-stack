@@ -57,6 +57,33 @@ The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads i
 - On Windows, pi's `powershell` tool does not expand `${CLAUDE_PLUGIN_ROOT}`, so the skill scripts need `bash`.
 - The reminder needs `sh` on PATH when it is on. It also reaches prompts that another extension sends with `pi.sendUserMessage()`, which Claude Code's prompt hook never sees.
 
+## Adding a Claude mechanic to a skill
+
+`bun run lint:skills` fails when a skill, agent or hook file uses a Claude mechanic that pi lacks and me-stack does not cover. The mechanics and their pi status come from `pi/mechanics.snapshot.json`, which is pinned to the same pi-claude-compat commit as `package.json`. Do not edit that file by hand.
+
+1. Run `bun run lint:skills --files` and find your file in the per-file list.
+2. If the status is `full`, you are done.
+3. If the status is `partial`, the gate passes and the report prints the gap. Check that the gap does not break your use.
+4. If the status is `missing`, either stop using the mechanic or cover it for pi. Put the code in `pi/`, test it, and add an entry to `pi/covered.json`.
+
+```json
+{
+  "mechanic": "CLAUDE_PLUGIN_ROOT",
+  "coveredBy": "pi/index.ts",
+  "test": "pi/index.test.ts"
+}
+```
+
+`coveredBy` is the file that supplies the mechanic on pi. `test` is the file whose tests prove it. Both are paths from the repository root, and both must exist.
+
+The gate reports an error in three more cases.
+
+- An entry names a mechanic that is `partial` or `full`, or one that is not in the snapshot. This happens after a pi-claude-compat bump that adds support. Delete the entry in the same PR as the bump.
+- Two entries name the same mechanic.
+- `pi/covered.json` is not an array of entries with those three string fields.
+
+An entry for a mechanic that no file uses is allowed.
+
 ## Status
 
 Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`. Phase 3 (scripts and transcripts): the dependency-free `watch-pr` and `orch` Bun tools, `recall`, `reflect`, `show-me-your-work`, `create-verification-skill`, `maintain-verification-skill`, `me-help`.

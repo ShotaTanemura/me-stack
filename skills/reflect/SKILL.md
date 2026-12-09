@@ -29,7 +29,7 @@ For each candidate, search it for the conversation's opening user prompt, and ta
 One message, three `Agent` calls with `subagent_type: general-purpose`, so reviewers can reach MCP tools for context lookups (tickets, chat threads, traces referenced in the transcript).
 
 | Lens | `model` | Prompt template |
-|---|---|---|
+| --- | --- | --- |
 | Judgment | `opus` | `references/judgment-reviewer.md` |
 | Tooling | `sonnet` | `references/tooling-reviewer.md` |
 | Divergent | `opus` | `references/divergent-reviewer.md` |

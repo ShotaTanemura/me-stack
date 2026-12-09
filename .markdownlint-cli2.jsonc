@@ -1,5 +1,4 @@
 {
-  // release-please writes CHANGELOG.md with its own bullet and heading style.
   "ignores": ["node_modules", ".claude/worktrees", "CHANGELOG.md"],
   "config": {
     "default": true,

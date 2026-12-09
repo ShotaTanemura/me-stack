@@ -84,6 +84,33 @@ The gate reports an error in three more cases.
 
 An entry for a mechanic that no file uses is allowed.
 
+## Smoke test before a release
+
+The smoke script runs four tiny scenarios headless in `claude -p` and in `pi`, reads both sessions back through the transcripts CLI, and compares what happened, not the exact words. It calls real models, so run it yourself before a release. It is not part of `bun run check` and CI never runs it, so CI needs no model credentials.
+
+It has not been run against real models. Its tests run the real pi against a scripted fake model endpoint, and a fake `claude` writes synthetic transcripts. Those tests prove the runner, the comparison and the failure reporting. They cannot prove that either model follows the prompts.
+
+Before you run it, log in to Claude Code, give pi a model with an API key, and run `bun install` in the checkout.
+
+```bash
+bun run smoke --dry-run
+bun run smoke
+bun run smoke --runtime pi --pi-model <provider/model>
+```
+
+The dry run prints each command and starts nothing. A full run is eight short prompts, four per runtime. Claude Code uses its smallest model unless you pass `--claude-model`, with a `$0.50` budget cap per run. Pi uses its default model unless you pass `--pi-model`. Expect a few cents. Each run uses a fresh temporary directory, so the sessions land under your normal `~/.claude/projects` and `~/.pi/agent/sessions` and nothing else changes. The script exits 0 when every run passes, 1 when a run fails, and 2 on a bad option.
+
+| Scenario | What it checks |
+| --- | --- |
+| `skill-loads` | The model loads `me-mode` and answers. On pi this is the read that turns the compat tools on. |
+| `worker-subagent` | A subagent runs on the `worker` role. Claude Code passes the model that me-mode maps to `worker`, pi passes `worker`, and both count as the same role under ADR 0003. |
+| `plugin-root` | `${CLAUDE_PLUGIN_ROOT}` resolves in a bash call that runs the transcripts CLI. |
+| `own-session` | The transcripts CLI run from inside the session lists that session. |
+
+The reminder option has no scenario. Claude Code has no confirmed way to set a plugin option for one headless run, and `pi/index.test.ts` already tests the pi side.
+
+Whether `${CLAUDE_PLUGIN_ROOT}` expands in a Claude Code bash call is unconfirmed. If `plugin-root` and `own-session` fail only on `claude`, check that first.
+
 ## Status
 
 Phase 1 (core): principles, prompt-only skills, `me-mode`, `me-agent`, `how`, `why`, `me-feedback`. Phase 2 (multi-agent): `arena`, `interrogate`, `architect`, `swarm`, `no-comments`, `comment-sicko`. Phase 3 (scripts and transcripts): the dependency-free `watch-pr` and `orch` Bun tools, `recall`, `reflect`, `show-me-your-work`, `create-verification-skill`, `maintain-verification-skill`, `me-help`.

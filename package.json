@@ -11,6 +11,7 @@
     "test": "bun test",
     "knip": "knip",
     "lint:skills": "bun scripts/lint-skills.ts",
+    "smoke": "bun scripts/smoke/run.ts",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "lint:prose": "mise x vale -- vale skills agents docs README.md GLOSSARY.md",
     "typecheck": "tsc --noEmit",

@@ -112,7 +112,7 @@ async function execute(
   rmSync(stderrFile, { force: true });
   if (timedOut) return `timed out after ${options.timeoutMs} ms`;
   if (code !== 0)
-    return `exit ${code}: ${stderr.trim().split("\n").at(-1) ?? ""}`;
+    return `exit ${code}: ${stderr.trim().split("\n").at(-1) || "no stderr"}`;
   return undefined;
 }
 

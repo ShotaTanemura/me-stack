@@ -52,8 +52,8 @@ const flagged: [string, string, string[]][] = [
   ],
   [
     "colon connector after a parenthesis",
-    "Phase 1 (the core) is done: the rest follows.\n",
-    ["Phase 1 (the core) is done: the"],
+    "Phase 1 (the core) is done: there is more to do.\n",
+    ["Phase 1 (the core) is done: there"],
   ],
   [
     "banned words",
@@ -74,6 +74,10 @@ const clean: [string, string][] = [
   [
     "colon before a list",
     "Run the following steps in this order:\n\n- one\n- two\n",
+  ],
+  [
+    "colon before an inline list",
+    "Skip these details: specific SHAs, paths, and counts.\n",
   ],
   ["label colon", "**Reply:** the brief, to the contract above.\n"],
   ["heading", "## Pick the mode first: a guide for all of them\n"],

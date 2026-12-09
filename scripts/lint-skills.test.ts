@@ -272,6 +272,21 @@ describe("parity report", () => {
     );
   });
 
+  it("detects a named model role but not the plain word", () => {
+    const { out } = lint(
+      makeRepo({
+        "skills/roles/SKILL.md": skill(
+          "roles",
+          "Spawn it on the `judge` and `scout` roles.\n",
+        ),
+        "skills/prose/SKILL.md": skill("prose", "A judge picks the base.\n"),
+      }),
+    );
+    expect(out.split("\n")).toContain(
+      "model roles                    partial    1      skills/roles/SKILL.md",
+    );
+  });
+
   it("fails when the snapshot lists a mechanic with no detector", () => {
     const root = makeRepo({
       "mechanics.json": JSON.stringify({

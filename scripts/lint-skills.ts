@@ -92,11 +92,7 @@ const DETECTORS: Detector[] = [
     mechanic: "plan mode",
     content: [/\bplan mode\b/i, /\b(Enter|Exit)PlanMode\b/],
   },
-  {
-    mechanic: "model roles",
-    unused:
-      "skills name opus, sonnet and haiku until ADR 0003 introduces roles (M5)",
-  },
+  { mechanic: "model roles", content: [/`(judge|worker|scout)` roles?\b/] },
   {
     mechanic: "hooks",
     content: [/hooks\.json/, /\bUserPromptSubmit\b/],

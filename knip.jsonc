@@ -4,7 +4,7 @@
     "skills/me-mode/scripts/orch/orch.ts",
     "skills/me-mode/scripts/watch-pr/types.compile.ts"
   ],
-  "project": ["skills/**/*.ts"],
+  "project": ["skills/**/*.ts", "scripts/**/*.ts"],
   // Both scripts export their query constants and domain types as the module's
   // API. Trimming 31 exports is a refactor, not a toolchain change.
   "exclude": ["exports", "types"],

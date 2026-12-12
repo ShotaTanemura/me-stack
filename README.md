@@ -8,7 +8,7 @@ See [GLOSSARY.md](GLOSSARY.md) for the vocabulary and [docs/adr](docs/adr) for t
 
 This repo is both the plugin and its marketplace.
 
-```
+```text
 /plugin marketplace add ShotaTanemura/me-stack
 /plugin install me-stack@me-stack
 ```

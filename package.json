@@ -11,8 +11,9 @@
     "test": "bun test",
     "knip": "knip",
     "lint:skills": "bun scripts/lint-skills.ts",
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills"
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:md"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
@@ -22,6 +23,7 @@
     "@types/node": "^24.0.0",
     "eslint": "10.16.0",
     "knip": "6.52.0",
+    "markdownlint-cli2": "0.24.2",
     "typescript": "^5.9.0",
     "typescript-eslint": "8.74.0"
   },

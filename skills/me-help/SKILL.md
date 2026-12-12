@@ -36,7 +36,7 @@ The mode stays on only for the message that invokes it. Start each new task with
 The default answer is `/me-mode`, which runs most of the others when its steps need them. Name a skill directly when the owner wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
 
 | The owner wants to | Skill |
-|---|---|
+| --- | --- |
 | Do any non-trivial task with rigor | [`/me-mode`](../me-mode/SKILL.md) |
 | Know how code works now, or where new code should live | [`/how`](../how/SKILL.md) |
 | Know why code is shaped this way, or where a number came from | [`/why`](../why/SKILL.md) |
@@ -96,7 +96,7 @@ Principles are one-rule skills that `/me-mode` reads and cites in its replies. T
 ## Fix a run that went wrong
 
 | Symptom | Fix |
-|---|---|
+| --- | --- |
 | The mode stopped applying after a few turns | It applies to the message that invoked it. Start each task with `/me-mode`, or turn on the `reminder_hook` option. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A skill didn't load on its own | The skills load when the owner types them or when `/me-mode` runs them, and it doesn't run every skill. |

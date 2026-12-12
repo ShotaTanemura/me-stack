@@ -1,0 +1,41 @@
+extends: existence
+message: "Unslop rules 7, 20, 23, 26, 31: '%s' is on the banned list. Use the plain word."
+level: error
+scope: ~text.frontmatter
+ignorecase: true
+tokens:
+  - additionally
+  - crucial
+  - delv(?:e[sd]?|ing)
+  - enduring
+  - enhanc(?:e[sd]?|ing|ements?)
+  - foster(?:ed|ing)
+  - garner(?:s|ed|ing)
+  - interplay
+  - intricate
+  - pivotal
+  - showcas(?:e[sd]?|ing)
+  - testament
+  - vibrant
+  - substrates?
+  - nexus
+  - locus
+  - bedrock
+  - modalit(?:y|ies)
+  - paradigms?
+  - gold-plating
+  - north star
+  - flywheel
+  - endgame
+  - utiliz(?:e[sd]?|ing)
+  - leverag(?:e[sd]?|ing)
+  - facilitat(?:e[sd]?|ing)
+  - numerous
+  - in the event that
+  - in order to
+  - due to the fact that
+  - it is important to note that
+  - I hope this helps
+  - let me know if
+  - great question
+  - you're absolutely right

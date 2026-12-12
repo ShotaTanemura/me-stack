@@ -1,0 +1,8 @@
+extends: existence
+message: "Unslop rule 13: replace the long dash '%s' with a period, comma, or parentheses."
+level: error
+scope: ~text.frontmatter
+nonword: true
+tokens:
+  - "—"
+  - "\\s–\\s"

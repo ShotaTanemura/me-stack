@@ -12,8 +12,9 @@
     "knip": "knip",
     "lint:skills": "bun scripts/lint-skills.ts",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "lint:prose": "mise x vale -- vale skills agents docs README.md GLOSSARY.md",
     "typecheck": "tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:md"
+    "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:md && bun run lint:prose"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

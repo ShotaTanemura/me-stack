@@ -1,0 +1,13 @@
+extends: existence
+message: "Unslop rule 14: a colon connects two clauses in '%s'. Rewrite so the point stands without it."
+level: error
+nonword: true
+ignorecase: true
+scope:
+  - paragraph
+  - list
+# Rule 14 allows a colon before a list, and a pattern cannot tell that from a
+# connector. Only a subject pronoun after the colon, and four or more words
+# before it, mark a clause. Shorter leads are labels, which rule 16 covers.
+tokens:
+  - "(?:(?:[^\\s.!?]|[.!?]\\S)+\\s+){3,}(?:[^\\s.!?]|[.!?]\\S)+: (?:i|it|this|that|these|those|there|they|we|you|he|she)\\b"

@@ -8,5 +8,5 @@
   // Both scripts export their query constants and domain types as the module's
   // API. Trimming 31 exports is a refactor, not a toolchain change.
   "exclude": ["exports", "types"],
-  "ignoreBinaries": ["gt"]
+  "ignoreBinaries": ["gt", "mise"]
 }

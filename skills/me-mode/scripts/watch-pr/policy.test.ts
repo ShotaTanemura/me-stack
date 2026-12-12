@@ -1,4 +1,11 @@
 import { describe, expect, it } from "bun:test";
+
+import {
+  failedCheck,
+  fakeReader,
+  passingCheck,
+  pendingCheck,
+} from "./fakes.test-helper.ts";
 import { WatcherQueryError } from "./github.ts";
 import {
   applyQueueSnapshot,
@@ -13,12 +20,6 @@ import {
   runSimple,
   selectTierMajorStackDecision,
 } from "./policy.ts";
-import {
-  fakeReader,
-  failedCheck,
-  passingCheck,
-  pendingCheck,
-} from "./fakes.test-helper.ts";
 import type {
   GitHubReader,
   NonEmpty,
@@ -64,7 +65,7 @@ describe("readiness truth table", () => {
     ];
     for (const [mergeStateStatus, headRollupState, expected] of cases) {
       expect(
-        assessGitHubMerge({ mergeStateStatus, headRollupState }).kind
+        assessGitHubMerge({ mergeStateStatus, headRollupState }).kind,
       ).toBe(expected);
     }
   });
@@ -146,7 +147,7 @@ describe("snapshot query planning", () => {
           pendingHistory: "include",
           allowDraft: false,
         })
-      ).kind
+      ).kind,
     ).toBe("merged");
     expect(reader.calls).toEqual(["pullRequest"]);
   });
@@ -319,7 +320,7 @@ describe("queued-stack cadence", () => {
       state,
       await openSnapshot(queue[0]),
       0,
-      options
+      options,
     );
     expect(first.completedSweepRows).toBeNull();
     state = first.state;
@@ -327,10 +328,10 @@ describe("queued-stack cadence", () => {
       state,
       await openSnapshot(queue[1]),
       5,
-      options
+      options,
     );
     expect(
-      second.completedSweepRows?.map((row) => Number(row.context.number))
+      second.completedSweepRows?.map((row) => Number(row.context.number)),
     ).toEqual([30, 31]);
     expect(second.state.nextSweepAt).toBe(305);
   });
@@ -400,7 +401,7 @@ describe("queued-stack cadence", () => {
       state,
       await openSnapshot(queue[0]),
       0,
-      options
+      options,
     ).state;
     const first = evaluateQueue(state, 0, options);
     expect(first.kind).toBe("waiting");
@@ -423,7 +424,7 @@ it("uses the specified retry floor and cap", () => {
 describe("watch deadline", () => {
   const countingReader = (
     reads: { count: number },
-    failures: boolean
+    failures: boolean,
   ): GitHubReader => {
     const base = fakeReader({
       fastPath: { kind: "checks", checks: [pendingCheck()] },
@@ -447,7 +448,7 @@ describe("watch deadline", () => {
     reader: GitHubReader,
     sleeps: number[],
     watchOptions: PollingOptions,
-    stopAfterSleeps = Infinity
+    stopAfterSleeps = Infinity,
   ) => {
     let now = 0;
     return runSimple({
@@ -505,8 +506,8 @@ describe("watch deadline", () => {
         countingReader(reads, false),
         sleeps,
         { ...options, interval: 30, timeout: 0 },
-        2
-      )
+        2,
+      ),
     ).rejects.toThrow("stop");
     expect(sleeps).toEqual([30, 30]);
     expect(reads.count).toBe(2);

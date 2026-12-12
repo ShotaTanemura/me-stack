@@ -1,21 +1,22 @@
 import { describe, expect, it } from "bun:test";
+
 import {
-  ChecksUnavailable,
-  WatcherQueryError,
-  mapRollupNode,
-  orderStack,
-  parsePullRequest,
-  collectReviewThreads,
-  parseReviewThreads,
-  resolveChecks,
-  resolveContext,
-} from "./github.ts";
-import {
-  fakeReader,
   failedCheck,
+  fakeReader,
   passingCheck,
   pendingCheck,
 } from "./fakes.test-helper.ts";
+import {
+  ChecksUnavailable,
+  collectReviewThreads,
+  mapRollupNode,
+  orderStack,
+  parsePullRequest,
+  parseReviewThreads,
+  resolveChecks,
+  resolveContext,
+  WatcherQueryError,
+} from "./github.ts";
 import { parsePrNumber } from "./types.ts";
 
 const context = {
@@ -59,7 +60,7 @@ describe("checks fallback chain", () => {
       rollupPages: [{ checks: [pendingCheck("fallback")], endCursor: null }],
     });
     expect((await resolveChecks(reader, context)).checks[0].name).toBe(
-      "fallback"
+      "fallback",
     );
     expect(reader.calls).toEqual(["checksFastPath", "checkRollupPage:null"]);
   });
@@ -73,7 +74,7 @@ describe("checks fallback chain", () => {
       },
     });
     await expect(resolveChecks(reader, context)).rejects.toBeInstanceOf(
-      ChecksUnavailable
+      ChecksUnavailable,
     );
     expect(reader.calls).toEqual(["checksFastPath", "checkRollupPage:null"]);
   });
@@ -97,7 +98,7 @@ describe("rollup node mapping", () => {
           name: "ci",
           status,
           conclusion,
-        })
+        }),
       ).toMatchObject({ kind, reportedState });
     }
   });
@@ -109,14 +110,14 @@ describe("rollup node mapping", () => {
         name: "Code Review Gate",
         status: "IN_PROGRESS",
         conclusion: null,
-      })
+      }),
     ).toMatchObject({ kind: "code-review-gate" });
     expect(
       mapRollupNode({
         __typename: "StatusContext",
         context: "Code Review Gate",
         state: "PENDING",
-      })
+      }),
     ).toMatchObject({ kind: "code-review-gate" });
   });
 
@@ -126,14 +127,14 @@ describe("rollup node mapping", () => {
         __typename: "StatusContext",
         context: "ci",
         state: "EXPECTED",
-      })
+      }),
     ).toMatchObject({ kind: "pending", reportedState: "PENDING" });
     expect(
       mapRollupNode({
         __typename: "StatusContext",
         context: "ci",
         state: "FUTURE_VALUE",
-      })
+      }),
     ).toMatchObject({ kind: "failed", reportedState: "FUTURE_VALUE" });
     expect(mapRollupNode({ __typename: "FutureNode" })).toBeNull();
   });
@@ -156,21 +157,21 @@ describe("closed enum parsing", () => {
     expect(
       parsePullRequest(
         { ...rawPullRequest, mergeStateStatus: "CONFLICTING" },
-        context
-      ).mergeStateStatus
+        context,
+      ).mergeStateStatus,
     ).toBe("CONFLICTING");
   });
 
   it("reads gh's empty reviewDecision as no decision rather than a parse failure", () => {
     expect(
       parsePullRequest({ ...rawPullRequest, reviewDecision: "" }, context)
-        .reviewDecision
+        .reviewDecision,
     ).toBeNull();
   });
 
   it("still rejects an unknown reviewDecision", () => {
     expect(() =>
-      parsePullRequest({ ...rawPullRequest, reviewDecision: "MAYBE" }, context)
+      parsePullRequest({ ...rawPullRequest, reviewDecision: "MAYBE" }, context),
     ).toThrow(WatcherQueryError);
   });
 
@@ -178,7 +179,7 @@ describe("closed enum parsing", () => {
     try {
       parsePullRequest(
         { ...rawPullRequest, mergeStateStatus: "FUTURE_STATE" },
-        context
+        context,
       );
       throw new Error("expected parser to throw");
     } catch (error) {
@@ -212,7 +213,7 @@ describe("review thread pagination", () => {
   const page = (
     nodes: readonly unknown[],
     hasNextPage: boolean,
-    endCursor: string | null
+    endCursor: string | null,
   ) => ({
     data: {
       repository: {
@@ -226,9 +227,12 @@ describe("review thread pagination", () => {
   it("keeps unresolved threads from later pages and counts passes across all pages", async () => {
     const pages = [
       page(
-        [thread("one", false, "RUN_ID: run-1"), thread("old", true, "RUN_ID: run-3")],
+        [
+          thread("one", false, "RUN_ID: run-1"),
+          thread("old", true, "RUN_ID: run-3"),
+        ],
         true,
-        "cursor-1"
+        "cursor-1",
       ),
       page([thread("two", false, "RUN_ID: run-2")], false, null),
     ];
@@ -325,7 +329,7 @@ describe("context and stack discovery", () => {
         owner: "explicit",
         repo: "repo",
         pr: context.number,
-      })
+      }),
     ).toEqual({ owner: "explicit", repo: "repo", number: context.number });
     expect(reader.calls).toEqual([]);
   });
@@ -338,7 +342,7 @@ describe("context and stack discovery", () => {
         owner: null,
         repo: null,
         pr: context.number,
-      })
+      }),
     ).toEqual({ owner: "local", repo: "checkout", number: context.number });
     expect(reader.calls).toEqual(["originRepo"]);
   });

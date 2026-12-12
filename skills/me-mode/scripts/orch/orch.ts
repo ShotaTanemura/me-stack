@@ -3,20 +3,20 @@
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
+
 import {
-  NotFoundError,
-  UsageError,
-  openStore,
-  parseVerdict,
   type Counts,
   type Frontier,
   type InboxPointer,
+  NotFoundError,
   type OpenGate,
+  openStore,
+  parseVerdict,
   type StandingLine,
   type StatusReport,
   type Store,
   type Unit,
-  type Verdict,
+  UsageError,
 } from "./store.ts";
 
 const DISPLAY_LIMIT = 4;
@@ -76,19 +76,14 @@ function pointerLine(pointer: InboxPointer): string {
 }
 
 function gateLine(gate: OpenGate): string {
-  return [
-    gate.id,
-    gate.question,
-    gate.options,
-    gate.defaultAnswer,
-  ].join("\t");
+  return [gate.id, gate.question, gate.options, gate.defaultAnswer].join("\t");
 }
 
 function compactRows<T>(
   rows: readonly T[],
   format: (row: T) => string,
   empty: string,
-  limit: number | null = DISPLAY_LIMIT
+  limit: number | null = DISPLAY_LIMIT,
 ): string {
   if (rows.length === 0) {
     return empty;
@@ -106,10 +101,7 @@ function frontierLine(value: Frontier): string {
     value.prs.length === 0
       ? "none"
       : value.prs
-          .map(
-            (row) =>
-              `${row.branches}#${row.pr}@${row.sha}:${row.state}`
-          )
+          .map((row) => `${row.branches}#${row.pr}@${row.sha}:${row.state}`)
           .join(",");
   return `generation=${value.generation} prs=${prs} lowest-unmerged=${value.lowestUnmerged ?? "none"}`;
 }
@@ -134,7 +126,7 @@ function emit<T>(
   json: boolean,
   value: T,
   compact: (result: T) => string,
-  jsonValue: (result: T) => unknown = (result) => result
+  jsonValue: (result: T) => unknown = (result) => result,
 ): void {
   const rendered = json
     ? JSON.stringify(jsonValue(value), null, 2)
@@ -151,7 +143,11 @@ interface OptionSpec {
 }
 
 const OPTIONS = {
-  store: { type: "string", arg: "<dir>", description: "store directory (or ORCH_STORE)" },
+  store: {
+    type: "string",
+    arg: "<dir>",
+    description: "store directory (or ORCH_STORE)",
+  },
   json: { type: "boolean", description: "print complete rows as JSON" },
   force: { type: "boolean", description: "steal an existing store lock" },
   help: { type: "boolean", description: "display help" },
@@ -169,8 +165,16 @@ const OPTIONS = {
   options: { type: "string", arg: "<options>", description: "gate options" },
   default: { type: "string", arg: "<answer>", description: "default answer" },
   answer: { type: "string", arg: "<answer>", description: "chosen answer" },
-  repo: { type: "string", arg: "<dir>", description: "repository directory (or ORCH_REPO)" },
-  prs: { type: "string", arg: "<n,...>", description: "optional expected pull request order pin" },
+  repo: {
+    type: "string",
+    arg: "<dir>",
+    description: "repository directory (or ORCH_REPO)",
+  },
+  prs: {
+    type: "string",
+    arg: "<n,...>",
+    description: "optional expected pull request order pin",
+  },
 } as const satisfies Record<string, OptionSpec>;
 
 type OptionName = keyof typeof OPTIONS;
@@ -211,14 +215,20 @@ function text(call: Invocation, name: OptionName): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function converted<T>(name: OptionName, value: string | undefined, convert: (raw: string) => T): T | undefined {
+function converted<T>(
+  name: OptionName,
+  value: string | undefined,
+  convert: (raw: string) => T,
+): T | undefined {
   if (value === undefined) {
     return undefined;
   }
   try {
     return convert(value);
   } catch (error) {
-    throw new UsageError(`option '${optionFlag(name)}' argument '${value}' is invalid. ${message(error)}`);
+    throw new UsageError(
+      `option '${optionFlag(name)}' argument '${value}' is invalid. ${message(error)}`,
+    );
   }
 }
 
@@ -247,7 +257,9 @@ function currentRepo(): string {
     if (result.exitCode === 0 && basename(common) === ".git") {
       return dirname(common);
     }
-  } catch {}
+  } catch {
+    // git is not installed, so fall back to the working directory.
+  }
   return process.cwd();
 }
 
@@ -262,7 +274,7 @@ function storeDirectory(values: Values): string {
   const data = process.env.CLAUDE_PLUGIN_DATA;
   if (data === undefined || data.trim().length === 0) {
     throw new UsageError(
-      "set --store <dir> or ORCH_STORE, or export CLAUDE_PLUGIN_DATA"
+      "set --store <dir> or ORCH_STORE, or export CLAUDE_PLUGIN_DATA",
     );
   }
   const key = projectKey(currentRepo());
@@ -281,7 +293,7 @@ async function runStore<T>(
   call: Invocation,
   operation: (store: Store) => Promise<T>,
   compact: (result: T) => string,
-  jsonValue?: (result: T) => unknown
+  jsonValue?: (result: T) => unknown,
 ): Promise<void> {
   const { io, values } = call;
   const store = openStore(storeDirectory(values), {
@@ -312,7 +324,7 @@ function command(
     options?: readonly OptionName[];
     required?: readonly OptionName[];
   },
-  run: (call: Invocation) => Promise<void>
+  run: (call: Invocation) => Promise<void>,
 ): CommandSpec {
   return {
     name,
@@ -329,8 +341,8 @@ const COMMANDS: readonly CommandSpec[] = [
     runStore(
       call,
       (store) => store.init(),
-      (result) => `initialized ${result.store}`
-    )
+      (result) => `initialized ${result.store}`,
+    ),
   ),
   command(
     "unit add",
@@ -345,8 +357,8 @@ const COMMANDS: readonly CommandSpec[] = [
             track: text(call, "track") as string,
             brief: text(call, "brief"),
           }),
-        unitLine
-      )
+        unitLine,
+      ),
   ),
   command(
     "unit set",
@@ -367,29 +379,25 @@ const COMMANDS: readonly CommandSpec[] = [
             pr: converted("pr", text(call, "pr"), positiveInteger),
             sha: text(call, "sha"),
           }),
-        unitLine
-      )
+        unitLine,
+      ),
   ),
   command("unit get", "get a unit", { args: ["id"] }, (call) =>
-    runStore(call, (store) => store.units.get(call.args[0]), unitLine)
+    runStore(call, (store) => store.units.get(call.args[0]), unitLine),
   ),
-  command(
-    "unit list",
-    "list units",
-    { options: ["state", "track"] },
-    (call) =>
-      runStore(
-        call,
-        (store) =>
-          store.units.list({
-            state: text(call, "state"),
-            track: text(call, "track"),
-          }),
-        (rows) => compactRows(rows, unitLine, "(no units)")
-      )
+  command("unit list", "list units", { options: ["state", "track"] }, (call) =>
+    runStore(
+      call,
+      (store) =>
+        store.units.list({
+          state: text(call, "state"),
+          track: text(call, "track"),
+        }),
+      (rows) => compactRows(rows, unitLine, "(no units)"),
+    ),
   ),
   command("unit counts", "count units by state", {}, (call) =>
-    runStore(call, (store) => store.units.counts(), countLine)
+    runStore(call, (store) => store.units.counts(), countLine),
   ),
   command(
     "ledger record",
@@ -410,8 +418,8 @@ const COMMANDS: readonly CommandSpec[] = [
             evidence: text(call, "evidence") as string,
             verifier: text(call, "verifier"),
           }),
-        (row) => `${row.pr}\t${row.sha}\t${row.verdict}`
-      )
+        (row) => `${row.pr}\t${row.sha}\t${row.verdict}`,
+      ),
   ),
   command(
     "ledger check",
@@ -425,11 +433,11 @@ const COMMANDS: readonly CommandSpec[] = [
             pr: positiveInteger(call.args[0]),
             sha: call.args[1],
           }),
-        (row) => row.verdict
-      )
+        (row) => row.verdict,
+      ),
   ),
   command("ledger summary", "count verification verdicts", {}, (call) =>
-    runStore(call, (store) => store.ledger.summary(), countLine)
+    runStore(call, (store) => store.ledger.summary(), countLine),
   ),
   command(
     "inbox push",
@@ -447,23 +455,28 @@ const COMMANDS: readonly CommandSpec[] = [
           }),
         (result) =>
           `${result.pointer.unit}\t${result.pointer.status}\t${result.filename}`,
-        (result) => result.pointer
-      )
+        (result) => result.pointer,
+      ),
   ),
-  command("inbox drain", "drain inbox pointers", { options: ["peek"] }, (call) =>
-    runStore(
-      call,
-      (store) => (call.values.peek === true ? store.inbox.peek() : store.inbox.drain()),
-      (rows) => compactRows(rows, pointerLine, "(empty)", null)
-    )
+  command(
+    "inbox drain",
+    "drain inbox pointers",
+    { options: ["peek"] },
+    (call) =>
+      runStore(
+        call,
+        (store) =>
+          call.values.peek === true ? store.inbox.peek() : store.inbox.drain(),
+        (rows) => compactRows(rows, pointerLine, "(empty)", null),
+      ),
   ),
   command("inbox count", "count inbox pointers", {}, (call) =>
     runStore(
       call,
       (store) => store.inbox.count(),
       String,
-      (count) => ({ count })
-    )
+      (count) => ({ count }),
+    ),
   ),
   command(
     "gate park",
@@ -483,15 +496,15 @@ const COMMANDS: readonly CommandSpec[] = [
             options: text(call, "options") as string,
             defaultAnswer: text(call, "default") as string,
           }),
-        (result) => `${result.id}\topen`
-      )
+        (result) => `${result.id}\topen`,
+      ),
   ),
   command("gate list", "list open decision gates", {}, (call) =>
     runStore(
       call,
       (store) => store.gates.list(),
-      (rows) => compactRows(rows, gateLine, "(no open gates)")
-    )
+      (rows) => compactRows(rows, gateLine, "(no open gates)"),
+    ),
   ),
   command(
     "gate resolve",
@@ -505,8 +518,8 @@ const COMMANDS: readonly CommandSpec[] = [
             id: call.args[0],
             answer: text(call, "answer") as string,
           }),
-        (result) => `${result.id}\tresolved\t${result.answer}`
-      )
+        (result) => `${result.id}\tresolved\t${result.answer}`,
+      ),
   ),
   command(
     "frontier set",
@@ -520,14 +533,14 @@ const COMMANDS: readonly CommandSpec[] = [
             repo: frontierRepo(call),
             prs: converted("prs", text(call, "prs"), prList),
           }),
-        frontierLine
-      )
+        frontierLine,
+      ),
   ),
   command("frontier show", "show the frontier", {}, (call) =>
-    runStore(call, (store) => store.frontier.show(), frontierLine)
+    runStore(call, (store) => store.frontier.show(), frontierLine),
   ),
   command("status", "render status.md and print a summary", {}, (call) =>
-    runStore(call, (store) => store.status.render(), statusLines)
+    runStore(call, (store) => store.status.render(), statusLines),
   ),
   command("standing show", "show standing orders", {}, (call) =>
     runStore(
@@ -537,16 +550,16 @@ const COMMANDS: readonly CommandSpec[] = [
         compactRows(
           rows,
           (item: StandingLine) => `${item.number}. ${item.line}`,
-          "(no standing orders)"
-        )
-    )
+          "(no standing orders)",
+        ),
+    ),
   ),
   command("standing add", "add a standing order", { args: ["line"] }, (call) =>
     runStore(
       call,
       (store) => store.standing.add({ line: call.args[0] }),
-      (item) => `${item.number}. ${item.line}`
-    )
+      (item) => `${item.number}. ${item.line}`,
+    ),
   ),
 ];
 
@@ -555,13 +568,15 @@ function optionRows(names: readonly OptionName[]): string[] {
   const width = Math.max(...flags.map((flag) => flag.length));
   return names.map(
     (name, index) =>
-      `  ${flags[index].padEnd(width)}  ${OPTIONS[name].description}`
+      `  ${flags[index].padEnd(width)}  ${OPTIONS[name].description}`,
   );
 }
 
 function commandRows(rows: readonly (readonly [string, string])[]): string[] {
   const width = Math.max(...rows.map(([label]) => label.length));
-  return rows.map(([label, description]) => `  ${label.padEnd(width)}  ${description}`);
+  return rows.map(
+    ([label, description]) => `  ${label.padEnd(width)}  ${description}`,
+  );
 }
 
 function topHelp(): string {
@@ -592,9 +607,12 @@ function topHelp(): string {
 function groupHelp(group: string): string {
   const rows = COMMANDS.filter((spec) => spec.name.startsWith(`${group} `)).map(
     (spec): readonly [string, string] => [
-      [spec.name.slice(group.length + 1), ...spec.args.map((arg) => `<${arg}>`)].join(" "),
+      [
+        spec.name.slice(group.length + 1),
+        ...spec.args.map((arg) => `<${arg}>`),
+      ].join(" "),
       spec.description,
-    ]
+    ],
   );
   return [
     `Usage: orch ${group} <command>`,
@@ -610,7 +628,11 @@ function groupHelp(group: string): string {
 function leafHelp(spec: CommandSpec): string {
   const usage = [spec.name, ...spec.args.map((arg) => `<${arg}>`)].join(" ");
   const lines = [`Usage: orch ${usage} [options]`, "", spec.description, ""];
-  lines.push("Options:", ...optionRows([...spec.options, ...GLOBAL_OPTIONS, "help"]), "");
+  lines.push(
+    "Options:",
+    ...optionRows([...spec.options, ...GLOBAL_OPTIONS, "help"]),
+    "",
+  );
   return lines.join("\n");
 }
 
@@ -640,7 +662,12 @@ function resolve(positionals: readonly string[]): {
   return { spec: nested, rest: positionals.slice(2) };
 }
 
-function handleError(error: unknown, io: Io, json: boolean, help: string): number {
+function handleError(
+  error: unknown,
+  io: Io,
+  json: boolean,
+  help: string,
+): number {
   if (error instanceof NotFoundError) {
     const output = error.output;
     if (output === undefined) {
@@ -662,7 +689,7 @@ export async function main(
   io: Io = {
     stdout: (value) => process.stdout.write(value),
     stderr: (value) => process.stderr.write(value),
-  }
+  },
 ): Promise<number> {
   let json = argv.includes("--json");
   let help = topHelp();
@@ -677,7 +704,7 @@ export async function main(
           name === "help"
             ? { type: spec.type, short: "h" }
             : { type: spec.type },
-        ])
+        ]),
       ),
     });
     const values: Values = parsed.values;
@@ -696,7 +723,11 @@ export async function main(
     if (spec === undefined) {
       requireSubcommand(call);
     }
-    const allowed = new Set<string>([...spec.options, ...GLOBAL_OPTIONS, "help"]);
+    const allowed = new Set<string>([
+      ...spec.options,
+      ...GLOBAL_OPTIONS,
+      "help",
+    ]);
     for (const name of Object.keys(values)) {
       if (!allowed.has(name)) {
         throw new UsageError(`unknown option '--${name}'`);
@@ -704,11 +735,15 @@ export async function main(
     }
     for (const name of spec.required) {
       if (values[name] === undefined) {
-        throw new UsageError(`required option '${optionFlag(name)}' not specified`);
+        throw new UsageError(
+          `required option '${optionFlag(name)}' not specified`,
+        );
       }
     }
     if (rest.length < spec.args.length) {
-      throw new UsageError(`missing required argument '${spec.args[rest.length]}'`);
+      throw new UsageError(
+        `missing required argument '${spec.args[rest.length]}'`,
+      );
     }
     if (rest.length > spec.args.length) {
       throw new UsageError(`too many arguments for '${spec.name}'`);

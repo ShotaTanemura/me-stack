@@ -16,13 +16,13 @@ Invoke when the user says "reflect" or "/reflect". Skip when the conversation is
 
 ### 1. Locate the active transcript
 
-The parent finds its own transcript before fanning out. Claude Code stores each session at `~/.claude/projects/<slug>/<session-id>.jsonl`, where `<slug>` is the working directory's absolute path with every non-alphanumeric character replaced by `-`. Subagent logs sit in a per-session directory next to it. Do not glob across `~/.claude/projects/*/`. That crosses project boundaries and reads private sessions from unrelated work.
+The parent finds its own transcript before fanning out. Claude Code and pi store sessions in different places and formats, so the transcripts CLI lists both. Never run `list` without `--cwd`. That crosses project boundaries and reads private sessions from unrelated work.
 
 ```bash
-ls -t ~/.claude/projects/<slug>/*.jsonl | head -5
+bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts list --cwd <working-directory> --limit 5
 ```
 
-For each candidate, search it for the conversation's opening user prompt, and take the match. The session in progress is usually the newest file. If no path resolves, write a tight digest of the session and pass that instead.
+For each candidate, run `bun ${CLAUDE_PLUGIN_ROOT}/skills/me-mode/scripts/transcripts/cli.ts read <session>` and search it for the conversation's opening user prompt, and take the match. The session in progress is usually the newest file. If no path resolves, write a tight digest of the session and pass that instead.
 
 ### 2. Spawn three reviewers in parallel
 

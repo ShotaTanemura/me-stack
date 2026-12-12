@@ -2,6 +2,7 @@
   "entry": [
     "skills/me-mode/scripts/watch-pr/cli.ts",
     "skills/me-mode/scripts/orch/orch.ts",
+    "skills/me-mode/scripts/transcripts/cli.ts",
     "skills/me-mode/scripts/watch-pr/types.compile.ts",
     "pi/index.ts"
   ],

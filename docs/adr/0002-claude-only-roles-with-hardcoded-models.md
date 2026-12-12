@@ -1,3 +1,0 @@
-# Roles use Claude models only, with defaults written into each skill
-
-pstack mixed vendors so that one model family could check another, and a setup skill mapped a model to each role. Claude Code subagents run only Claude models, so the stack uses Opus for judgment and Sonnet for runners, explorers and workers, written directly in each skill and agent. We dropped the setup skill because three models and one owner do not justify a configuration layer, and panels get variety from different approach prompts instead of different vendors. Changing a default is a one-line edit, tracked through an issue.

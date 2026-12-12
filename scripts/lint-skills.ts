@@ -55,14 +55,13 @@ interface Detector {
   unused?: string;
 }
 
+const ROLE_NAME = /`(judge|worker|scout)`/;
+
 const DETECTORS: Detector[] = [
   { mechanic: "Agent subagent_type", content: [/subagent_type/] },
   {
     mechanic: "Agent model",
-    content: [
-      /\bmodel: ?`?"?(opus|sonnet|haiku)\b/,
-      /\b(opus|sonnet|haiku)`? model\b/,
-    ],
+    content: [/\bmodel: ?`?"?(opus|sonnet|haiku|fable)\b/, ROLE_NAME],
   },
   { mechanic: "Agent run_in_background", content: [/run_in_background/] },
   {
@@ -92,11 +91,7 @@ const DETECTORS: Detector[] = [
     mechanic: "plan mode",
     content: [/\bplan mode\b/i, /\b(Enter|Exit)PlanMode\b/],
   },
-  {
-    mechanic: "model roles",
-    unused:
-      "skills name opus, sonnet and haiku until ADR 0003 introduces roles (M5)",
-  },
+  { mechanic: "model roles", content: [ROLE_NAME] },
   {
     mechanic: "hooks",
     content: [/hooks\.json/, /\bUserPromptSubmit\b/],

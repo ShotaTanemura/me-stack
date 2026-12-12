@@ -87,7 +87,19 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
-**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role. Use `opus` for prose and judgment and for the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter. Use `sonnet` for ordinary code delegates, explorers, and workers, including trivial mechanical edits. A delegate that writes files in parallel with others gets `isolation: "worktree"`.
+**Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role (see **Model roles**). A delegate that writes files in parallel with others gets `isolation: "worktree"`.
+
+**Model roles.** Skills name a role, never a model. When the `Agent` tool's `model` parameter lists the role names, pass the role name. Otherwise pass the Claude model from this table. Claude Code accepts only Claude model names, and pi reads each Claude model name as its role.
+
+<!-- vale Roles.ClaudeModelNames = NO -->
+
+| Role | Use it for | Claude model |
+| --- | --- | --- |
+| `judge` | Prose and judgment, and the hardest code changes (cross-cutting design, gnarly concurrency, subtle algorithms), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter | `opus` |
+| `worker` | Ordinary code delegates, runners, explorers, and workers, including trivial mechanical edits | `sonnet` |
+| `scout` | Read-only fact finding | `haiku` |
+
+<!-- vale Roles.ClaudeModelNames = YES -->
 
 You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is a fresh subagent given a different approach prompt. Agreement is high-signal.
 

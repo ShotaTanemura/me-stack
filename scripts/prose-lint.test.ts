@@ -11,7 +11,7 @@ const dir = mkdtempSync(join(tmpdir(), "prose-lint-"));
 const config = join(dir, ".vale.ini");
 writeFileSync(
   config,
-  `StylesPath = ${STYLES}\n\n[*.md]\nBasedOnStyles = Unslop\n`,
+  `StylesPath = ${STYLES}\n\n[*.md]\nBasedOnStyles = Unslop, Roles\nRoles.AgentClaudeModelNames = NO\n`,
 );
 
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -84,6 +84,21 @@ const flagged: [string, string, string[]][] = [
     "In order to utilize it, leveraging helps.\n",
     ["In order to", "utilize", "leveraging"],
   ],
+  [
+    "Claude model names, even in code",
+    "Use `opus` here, or Sonnet there.\n",
+    ["opus", "Sonnet"],
+  ],
+  [
+    "Claude model name in an inline model key",
+    "Spawn it with `model: haiku`.\n",
+    ["haiku"],
+  ],
+  [
+    "Claude model name after a capitalized Model label",
+    "Model: Opus is fine here.\n",
+    ["Opus"],
+  ],
 ];
 
 const clean: [string, string][] = [
@@ -116,6 +131,11 @@ const clean: [string, string][] = [
     '---\ndescription: "A thing — in order to use it: with more words here"\n---\n\nBody.\n',
   ],
   ["word that merely contains a banned stem", "The utilization is high.\n"],
+  ["model role", "Spawn it on the `judge` role.\n"],
+  [
+    "Claude model name inside a disabled block",
+    "<!-- vale Roles.ClaudeModelNames = NO -->\n\n| `judge` | `opus` |\n| - | - |\n\n<!-- vale Roles.ClaudeModelNames = YES -->\n",
+  ],
 ];
 
 describe("Unslop style", () => {

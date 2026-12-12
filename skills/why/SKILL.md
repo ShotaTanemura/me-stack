@@ -9,7 +9,7 @@ Investigate the motivation and intent behind code.
 
 Companion to the `how` skill. `how` answers what the code does and how it works. `why` answers what forces led to its shape.
 
-Each spawn below names its `model`. Pass it on every `Agent` call.
+Each spawn below names its model role. On every `Agent` call, pass the `model` for that role as the model roles table in [me-mode](../me-mode/SKILL.md) prescribes.
 
 ## Operating Posture
 
@@ -81,7 +81,7 @@ Launch all matching investigators in a single message so they run concurrently. 
 Subagent config (each):
 
 - `subagent_type`: `general-purpose`, so the investigator can reach MCP tools. Investigators still shouldn't write anything.
-- `model`: `sonnet`
+- Model role: `worker`
 
 Each investigator gets:
 
@@ -125,7 +125,7 @@ If your scope assessment suggests a single-commit trivial target where the PR de
 Spawn one synthesizer subagent:
 
 - `subagent_type`: `general-purpose`, because the synthesizer's quality check spot-verifies citations, which can require MCP access.
-- `model`: `opus`
+- Model role: `judge`
 
 The synthesizer gets:
 

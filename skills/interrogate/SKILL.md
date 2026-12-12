@@ -43,7 +43,7 @@ Launch all reviewers in a single message using the `Agent` tool, one reviewer pe
 For each reviewer:
 
 - `subagent_type`: `Explore`
-- `model`: `opus`
+- Model role: `judge`. The model roles table in [me-mode](../me-mode/SKILL.md) maps each role to a model.
 
 Read `references/reviewer-prompt.md` and fill in the template with:
 

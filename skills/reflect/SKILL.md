@@ -28,17 +28,17 @@ For each candidate, search it for the conversation's opening user prompt, and ta
 
 One message, three `Agent` calls with `subagent_type: general-purpose`, so reviewers can reach MCP tools for context lookups (tickets, chat threads, traces referenced in the transcript).
 
-| Lens | `model` | Prompt template |
+| Lens | Role | Prompt template |
 | --- | --- | --- |
-| Judgment | `opus` | `references/judgment-reviewer.md` |
-| Tooling | `sonnet` | `references/tooling-reviewer.md` |
-| Divergent | `opus` | `references/divergent-reviewer.md` |
+| Judgment | `judge` | `references/judgment-reviewer.md` |
+| Tooling | `worker` | `references/tooling-reviewer.md` |
+| Divergent | `judge` | `references/divergent-reviewer.md` |
 
-Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Agent` response body.
+The model roles table in [me-mode](../me-mode/SKILL.md) maps each role to a model. Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Agent` response body.
 
 ### 3. Synthesize
 
-One `Agent` call with `subagent_type: general-purpose` and `model: opus`. The synthesizer's quality check includes spot-verifying citations, which can require MCP access. Use `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. The synthesizer returns a structured Accepted / Rejected / Backlog list.
+One `Agent` call with `subagent_type: general-purpose` on the `judge` role. The synthesizer's quality check includes spot-verifying citations, which can require MCP access. Use `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. The synthesizer returns a structured Accepted / Rejected / Backlog list.
 
 ### 4. Structural enforcement check
 

@@ -25,8 +25,8 @@ A single rule of engineering judgment that the mode names when it shapes a decis
 _Avoid_: Guideline, best practice
 
 **Role**:
-The part a subagent plays in a task, such as judge, runner or explorer. A role decides how much reasoning the subagent gets.
-_Avoid_: Persona
+The kind of model a skill asks for when it spawns a subagent: **judge** for prose, judgment and the hardest code changes, **worker** for ordinary code, runners and explorers, or **scout** for read-only fact finding. Each runtime maps a role to its own models, so skills never name a model.
+_Avoid_: Model tier, persona
 
 **Arena**:
 A bakeoff where several runners attempt the same brief and a judge keeps the best result and grafts in the best parts of the others.

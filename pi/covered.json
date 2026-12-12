@@ -1,0 +1,17 @@
+[
+  {
+    "mechanic": "hooks",
+    "coveredBy": "pi/index.ts",
+    "test": "pi/index.test.ts"
+  },
+  {
+    "mechanic": "CLAUDE_PLUGIN_ROOT",
+    "coveredBy": "pi/index.ts",
+    "test": "pi/index.test.ts"
+  },
+  {
+    "mechanic": "CLAUDE_PLUGIN_OPTION",
+    "coveredBy": "pi/index.ts",
+    "test": "pi/index.test.ts"
+  }
+]

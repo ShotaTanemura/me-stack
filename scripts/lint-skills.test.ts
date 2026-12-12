@@ -35,6 +35,15 @@ function specLines(out: string): string[] {
   return (out.split("\n\n")[0] ?? "").split("\n");
 }
 
+const covers = (...mechanics: string[]) =>
+  JSON.stringify(
+    mechanics.map((mechanic) => ({
+      mechanic,
+      coveredBy: "pi/glue.ts",
+      test: "pi/glue.test.ts",
+    })),
+  );
+
 const skill = (name: string, body = "") =>
   `---\nname: ${name}\ndescription: Does a thing.\n---\n${body}`;
 
@@ -239,6 +248,9 @@ describe("parity report", () => {
     ),
     "skills/also/SKILL.md": skill("also", "Ask via AskUserQuestion.\n"),
     "skills/also/scripts/go.sh": "# reads ~/.claude/projects\n",
+    "pi/covered.json": covers("transcripts"),
+    "pi/glue.ts": "",
+    "pi/glue.test.ts": "",
   };
 
   it("prints one row per mechanic with status, file count and examples", () => {
@@ -302,6 +314,137 @@ describe("parity report", () => {
     expect(err).toContain(
       'mechanic "teleport" has no detector or unused entry',
     );
+    expect(code).toBe(1);
+  });
+});
+
+describe("parity gate", () => {
+  const glue = { "pi/glue.ts": "", "pi/glue.test.ts": "" };
+  const usesTranscripts = {
+    "skills/reader/SKILL.md": skill("reader", "Read ~/.claude/projects.\n"),
+  };
+
+  function gateLines(out: string): string[] {
+    return out.slice(out.indexOf("parity gate")).trimEnd().split("\n");
+  }
+
+  it("fails a file that uses a missing mechanic with no coverage", () => {
+    const { code, out } = lint(makeRepo(usesTranscripts));
+    expect(gateLines(out)).toEqual([
+      "parity gate",
+      "error: uncovered: transcripts is missing in pi and 1 files use it (skills/reader/SKILL.md). Cover it in pi/ and record it in pi/covered.json, or stop using it",
+      "parity errors: 1",
+    ]);
+    expect(code).toBe(1);
+  });
+
+  it("passes a missing mechanic that has a coverage record", () => {
+    const { code, out } = lint(
+      makeRepo({
+        ...usesTranscripts,
+        ...glue,
+        "pi/covered.json": covers("transcripts"),
+      }),
+    );
+    expect(gateLines(out)).toEqual([
+      "parity gate",
+      "covered: transcripts by pi/glue.ts, test pi/glue.test.ts",
+      "parity errors: 0",
+    ]);
+    expect(code).toBe(0);
+  });
+
+  it("fails coverage that points at a path that does not exist", () => {
+    const { code, out } = lint(
+      makeRepo({
+        ...usesTranscripts,
+        "pi/glue.ts": "",
+        "pi/covered.json": covers("transcripts"),
+      }),
+    );
+    expect(gateLines(out)).toContain(
+      'error: coverage for "transcripts": test "pi/glue.test.ts" does not exist',
+    );
+    expect(code).toBe(1);
+  });
+
+  it("fails a stale entry for a mechanic pi now supports", () => {
+    const { code, out } = lint(
+      makeRepo({ ...glue, "pi/covered.json": covers("TodoWrite") }),
+    );
+    expect(gateLines(out)).toContain(
+      'error: stale coverage: "TodoWrite" is full in pi, remove its entry',
+    );
+    expect(code).toBe(1);
+  });
+
+  it("fails an entry for a mechanic that is not in the snapshot", () => {
+    const { code, out } = lint(
+      makeRepo({ ...glue, "pi/covered.json": covers("teleport") }),
+    );
+    expect(gateLines(out)).toContain(
+      'error: stale coverage: "teleport" is not in the mechanics snapshot',
+    );
+    expect(code).toBe(1);
+  });
+
+  it("fails two entries for one mechanic", () => {
+    const { code, out } = lint(
+      makeRepo({
+        ...glue,
+        "pi/covered.json": covers("transcripts", "transcripts"),
+      }),
+    );
+    expect(gateLines(out)).toContain(
+      'error: "transcripts" has more than one coverage entry',
+    );
+    expect(code).toBe(1);
+  });
+
+  it("lists a duplicated mechanic as covered once", () => {
+    const { out } = lint(
+      makeRepo({
+        ...glue,
+        "pi/covered.json": covers("transcripts", "transcripts"),
+      }),
+    );
+    expect(gateLines(out).filter((l) => l.startsWith("covered:"))).toEqual([
+      "covered: transcripts by pi/glue.ts, test pi/glue.test.ts",
+    ]);
+  });
+
+  it("fails an explicit --covered path that does not exist", () => {
+    const root = makeRepo({ "skills/a/SKILL.md": skill("a") });
+    const { code, out } = lint(root, "--covered", join(root, "nope.json"));
+    expect(out).toContain(`error: ${join(root, "nope.json")}: no such file`);
+    expect(code).toBe(1);
+  });
+
+  it("prints a partial mechanic with its gap note and passes", () => {
+    const { code, out } = lint(
+      makeRepo({
+        "skills/ask/SKILL.md": skill("ask", "Ask via AskUserQuestion.\n"),
+      }),
+    );
+    expect(gateLines(out)).toEqual([
+      "parity gate",
+      "partial: AskUserQuestion, 1 files: returns an error in headless mode",
+      "parity errors: 0",
+    ]);
+    expect(code).toBe(0);
+  });
+
+  it("passes a missing mechanic that no file uses", () => {
+    const { code, out } = lint(makeRepo({ "skills/a/SKILL.md": skill("a") }));
+    expect(gateLines(out)).toEqual(["parity gate", "parity errors: 0"]);
+    expect(code).toBe(0);
+  });
+
+  it("fails a coverage file that is not valid", () => {
+    const { code, out } = lint(
+      makeRepo({ "pi/covered.json": '[{"mechanic":"hooks"}]' }),
+    );
+    expect(out).toContain("needs string fields mechanic, coveredBy and test");
     expect(code).toBe(1);
   });
 });

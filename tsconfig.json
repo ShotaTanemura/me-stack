@@ -16,5 +16,5 @@
     "resolveJsonModule": true,
     "types": ["node", "bun"]
   },
-  "include": ["skills/**/*.ts", "scripts/**/*.ts"]
+  "include": ["skills/**/*.ts", "scripts/**/*.ts", "pi/**/*.ts"]
 }

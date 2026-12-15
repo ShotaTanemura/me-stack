@@ -15,19 +15,31 @@ const pluginEntry = {
   jsonpath: "$.version",
 };
 
+const fmtGlobs = "!.claude-plugin/plugin.json !.release-please-manifest.json";
+
 function makeRepo(overrides: Record<string, unknown> = {}): string {
   const files: Record<string, unknown> = {
-    "package.json": { version: "0.1.0" },
+    "package.json": {
+      version: "0.1.0",
+      scripts: {
+        fmt: `bun fmt ${fmtGlobs}`,
+        "fmt:check": `bun fmt --check ${fmtGlobs}`,
+      },
+    },
     ".claude-plugin/plugin.json": { version: "0.1.0" },
     ".release-please-manifest.json": { ".": "0.1.0" },
     "release-please-config.json": config(pluginEntry),
+    "prek.toml": `entry = "bun fmt --staged ${fmtGlobs}"\n`,
     ...overrides,
   };
   const root = mkdtempSync(join(tmpdir(), "check-versions-"));
   roots.push(root);
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), JSON.stringify(content));
+    writeFileSync(
+      join(root, path),
+      typeof content === "string" ? content : JSON.stringify(content),
+    );
   }
   return root;
 }
@@ -120,6 +132,57 @@ describe("check-versions", () => {
     expect(result.code).toBe(1);
     expect(result.err).toBe(
       "release-please-config.json does not list .claude-plugin/plugin.json with jsonpath $.version\n",
+    );
+  });
+
+  it("fails when fmt:check does not exclude the release manifest", () => {
+    const result = check(
+      makeRepo({
+        "package.json": {
+          version: "0.1.0",
+          scripts: {
+            fmt: `bun fmt ${fmtGlobs}`,
+            "fmt:check": "bun fmt --check !.claude-plugin/plugin.json",
+          },
+        },
+      }),
+    );
+    expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      "fmt:check does not exclude .release-please-manifest.json\n",
+    );
+  });
+
+  it("fails when the prek formatter hook does not exclude the release manifest", () => {
+    const result = check(
+      makeRepo({
+        "prek.toml": 'entry = "bun fmt --staged !.claude-plugin/plugin.json"\n',
+      }),
+    );
+    expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      "prek.toml does not exclude .release-please-manifest.json\n",
+    );
+  });
+
+  it("fails for a rewritten file that is only named in extra-files", () => {
+    const result = check(
+      makeRepo({
+        "release-please-config.json": config(pluginEntry, {
+          type: "json",
+          path: "extra/other.json",
+          jsonpath: "$.version",
+        }),
+      }),
+    );
+    expect(result.code).toBe(1);
+    expect(result.err).toBe(
+      [
+        "fmt does not exclude extra/other.json",
+        "fmt:check does not exclude extra/other.json",
+        "prek.toml does not exclude extra/other.json",
+        "",
+      ].join("\n"),
     );
   });
 });

@@ -43,6 +43,26 @@ if (!listed) {
   );
 }
 
+const scripts = read("package.json").scripts as Record<string, string>;
+const formatterConfigs = [
+  ["fmt", scripts.fmt],
+  ["fmt:check", scripts["fmt:check"]],
+  ["prek.toml", readFileSync(join(root, "prek.toml"), "utf8")],
+] as const;
+const rewritten = [
+  ".release-please-manifest.json",
+  ...(config.packages?.["."]?.["extra-files"] ?? []).flatMap(
+    (file) => file.path ?? [],
+  ),
+];
+for (const path of rewritten) {
+  for (const [name, text] of formatterConfigs) {
+    if (!text?.includes(`!${path}`)) {
+      errors.push(`${name} does not exclude ${path}`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(errors.join("\n"));
   process.exit(1);

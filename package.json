@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "fmt": "bun fmt --no-script \"**/*.{ts,mjs,js,json,yml,toml}\" \"!.claude-plugin/plugin.json\"",
-    "fmt:check": "bun fmt --no-script --check \"**/*.{ts,mjs,js,json,yml,toml}\" \"!.claude-plugin/plugin.json\"",
+    "fmt": "bun fmt --no-script \"**/*.{ts,mjs,js,json,yml,toml}\" \"!.claude-plugin/plugin.json\" \"!.release-please-manifest.json\"",
+    "fmt:check": "bun fmt --no-script --check \"**/*.{ts,mjs,js,json,yml,toml}\" \"!.claude-plugin/plugin.json\" \"!.release-please-manifest.json\"",
     "lint": "eslint .",
     "commitlint": "commitlint",
     "test": "bun test",

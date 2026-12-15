@@ -1,12 +1,19 @@
 {
   "name": "me-stack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A personal Claude Code workflow stack: go deep first, write less but verified code. Forked from pstack and evolved through feedback.",
-  "author": { "name": "Shota Tanemura" },
+  "author": {
+    "name": "Shota Tanemura"
+  },
   "homepage": "https://github.com/ShotaTanemura/me-stack",
   "repository": "https://github.com/ShotaTanemura/me-stack",
   "license": "MIT",
-  "keywords": ["workflow", "principles", "subagents", "unslop"],
+  "keywords": [
+    "workflow",
+    "principles",
+    "subagents",
+    "unslop"
+  ],
   "userConfig": {
     "reminder_hook": {
       "type": "boolean",

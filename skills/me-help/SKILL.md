@@ -47,6 +47,7 @@ The default answer is `/me-mode`, which runs most of the others when its steps n
 | Get several attempts at one brief, merged into the best one | [`/arena`](../arena/SKILL.md) |
 | Run parallel checks over slices, or race workers | [`/swarm`](../swarm/SKILL.md) |
 | Have independent reviewers try to break a diff | [`/interrogate`](../interrogate/SKILL.md) |
+| Review a diff from several perspectives, fix accepted findings, and re-check under a round cap | [`/review-loop`](../review-loop/SKILL.md) |
 | Fix a bug test-first when a cheap local test exists | [`/tdd`](../tdd/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [`/no-comments`](../no-comments/SKILL.md) |
@@ -71,6 +72,7 @@ Close calls:
 - `/arena` gives every runner the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
 - `/architect` implements right after it settles the design. Add "with checkpoint" to review the design before it writes code.
 - `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
+- `/interrogate` returns a verdict without applying edits. `/review-loop` runs a five-lens panel, applies accepted in-scope fixes, runs checks, and repeats under a round cap.
 - `/recall` rebuilds context across recent sessions. Resuming one specific session or branch is the Session pickup playbook.
 - `/figure-it-out` designs one rigorous run. The Orchestrate playbook runs a program that spans days and many PRs. The Autonomous run playbook drives one task to a finish condition.
 

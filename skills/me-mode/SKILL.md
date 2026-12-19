@@ -17,11 +17,11 @@ Remaining triggers:
 - Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
 - Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
 - Contested design → the **interrogate** skill (independent adversarial reviewers) before shipping.
+- Multi-perspective review that should fix accepted findings, including the pre-commit and pre-PR review pass → the **review-loop** skill (`/review-loop`).
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
 - Any prose surface → the **unslop** skill. Your reply is a prose surface. Write it per **Writing the reply**. Agent-facing prose also follows the **skill-creator** skill.
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`/technical-writing`).
-- Before commit → the built-in `/simplify` skill.
-- Before review → the **no-comments** skill (`/no-comments`).
+- Focused simplification or comment cleanup outside a review loop → the built-in `/simplify` skill or the **no-comments** skill (`/no-comments`).
 - Shipping UI / IDE / CLI → the matching driver skill. Use **run** for CLIs, TUIs, and servers, and **agent-browser** or **claude-in-chrome** for browser and web UIs. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow Bug fix step 1 exception.
 - Running a benchmark, measuring perf yourself, or reporting a speedup or regression you measured → the **benchmark-checklist** skill before you report or act on the number.
 - Any PR-status request → the **Babysit** playbook (`playbooks/babysit.md`), That includes "babysit this", "get it green", "address the review bot comments", and the commonest phrasing, "check on PR X" / "anything outstanding on X". Never triggered by merely opening a PR. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping.
@@ -85,7 +85,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
+**Use `subagent_type: "me-stack:me-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). `/me-mode` and `me-agent` route through the same wrapper. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`, `review-loop`) set their own `subagent_type`. Respect what the skill prescribes, don't override to `me-stack:me-agent`.
 
 **Defaults for every `Agent` call.** `run_in_background: true`, file pointers not inlined context, explicit `model` per role (see **Model roles**). A delegate that writes files in parallel with others gets `isolation: "worktree"`.
 

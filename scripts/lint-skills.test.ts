@@ -299,6 +299,20 @@ describe("parity report", () => {
     );
   });
 
+  it("reports a skill that uses WebSearch", () => {
+    const { out } = lint(
+      makeRepo({
+        "skills/search/SKILL.md": skill(
+          "search",
+          "Use WebSearch for current facts.\n",
+        ),
+      }),
+    );
+    expect(out.split("\n")).toContain(
+      "WebSearch                      partial    1      skills/search/SKILL.md",
+    );
+  });
+
   it("fails when the snapshot lists a mechanic with no detector", () => {
     const root = makeRepo({
       "mechanics.json": JSON.stringify({

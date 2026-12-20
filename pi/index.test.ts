@@ -18,6 +18,8 @@ function fakePi() {
       if (tool.defaultActive !== false) active.push(tool.name);
     },
     registerCommand() {},
+    registerFlag() {},
+    registerShortcut() {},
     getActiveTools: () => [...active],
     setActiveTools(names: string[]) {
       active = names;
@@ -38,8 +40,12 @@ function fakePi() {
     active: () => active,
     emit: async (name: string, event: object) => {
       const results = [];
+      const full =
+        name === "before_agent_start"
+          ? { systemPromptOptions: { sections: {} }, ...event }
+          : event;
       for (const handler of handlers.get(name) ?? [])
-        results.push(await handler(event, { cwd: "/work" }));
+        results.push(await handler(full, { cwd: "/work" }));
       return results.filter((r) => r !== undefined);
     },
   };

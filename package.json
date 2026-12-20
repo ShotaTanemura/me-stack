@@ -19,7 +19,7 @@
     "check": "bun run typecheck && bun run lint && bun run fmt:check && bun test && bun run knip && bun run lint:skills && bun run lint:versions && bun run lint:md && bun run lint:prose"
   },
   "dependencies": {
-    "pi-claude-compat": "git+https://github.com/ShotaTanemura/pi-extensions.git#4e069e3318420ba129071f75a0129df92a6170c03c3addf5ca9d145d19dd8d70"
+    "pi-claude-compat": "git+https://github.com/ShotaTanemura/pi-extensions.git#bb0266cb6f89e313f5eb6ad41d6bf2dac73a704515c6fe42afa76fc2208dabde"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

@@ -313,6 +313,20 @@ describe("parity report", () => {
     );
   });
 
+  it("reports a skill that uses plan mode as partial", () => {
+    const { out } = lint(
+      makeRepo({
+        "skills/plan/SKILL.md": skill("plan", "Use EnterPlanMode first.\n"),
+      }),
+    );
+    expect(out.split("\n")).toContain(
+      "plan mode                      partial    1      skills/plan/SKILL.md",
+    );
+    expect(out).toContain(
+      "partial: plan mode, 1 files: uses /plan, Ctrl+Alt+P, and --plan instead of Shift+Tab",
+    );
+  });
+
   it("fails when the snapshot lists a mechanic with no detector", () => {
     const root = makeRepo({
       "mechanics.json": JSON.stringify({

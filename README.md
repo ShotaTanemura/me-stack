@@ -35,7 +35,7 @@ pi clones the repo and installs pi-claude-compat, which `package.json` pins by i
 
 ### Tools turn on when a skill loads
 
-A plain pi session shows only pi's own tools. The `Skill`, `Agent`, `SendMessage`, `AskUserQuestion` and `TodoWrite` tools turn on when a skill loads, from `/skill:me-mode` or when the model reads a skill's `SKILL.md`. They stay on for the rest of the session.
+A plain pi session shows only pi's own tools. The `Skill`, `Agent`, `SendMessage`, `AskUserQuestion`, `TodoWrite` and `WebSearch` tools turn on when a skill loads, from `/skill:me-mode` or when the model reads a skill's `SKILL.md`. They stay on for the rest of the session.
 
 ### Model roles on pi
 

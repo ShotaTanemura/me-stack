@@ -87,6 +87,7 @@ const DETECTORS: Detector[] = [
   { mechanic: "plugin agents discovery", path: [/^agents\/[^/]+\.md$/] },
   { mechanic: "AskUserQuestion", content: [/AskUserQuestion/] },
   { mechanic: "TodoWrite", content: [/TodoWrite/] },
+  { mechanic: "WebSearch", content: [/\bWebSearch\b/] },
   { mechanic: "Skill tool", content: [/\bSkill tool\b/] },
   {
     mechanic: "disable-model-invocation",

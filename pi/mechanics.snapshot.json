@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "ShotaTanemura/pi-extensions",
-    "pullRequest": 8,
-    "sha": "79a5392c23e0d17359eac5eecb9af01f505ebf1bb4c23d4212574c922c2cf8dd",
+    "pullRequest": 10,
+    "sha": "4e069e3318420ba129071f75a0129df92a6170c03c3addf5ca9d145d19dd8d70",
     "command": "bun run mechanics"
   },
   "mechanics": [
@@ -46,6 +46,11 @@
     {
       "name": "TodoWrite",
       "status": "full"
+    },
+    {
+      "name": "WebSearch",
+      "status": "partial",
+      "note": "searches a local SearXNG instance configured by searxng.url in claude-compat.json and supports only query and limit"
     },
     {
       "name": "Skill tool",

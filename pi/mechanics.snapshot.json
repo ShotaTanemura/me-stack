@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "ShotaTanemura/pi-extensions",
-    "pullRequest": 11,
-    "sha": "bb0266cb6f89e313f5eb6ad41d6bf2dac73a704515c6fe42afa76fc2208dabde",
+    "pullRequest": 12,
+    "sha": "15fb3246aca1e2be3423071d0099108b87fc505c0d357263f0112adf22fb50e6",
     "command": "bun run mechanics"
   },
   "mechanics": [

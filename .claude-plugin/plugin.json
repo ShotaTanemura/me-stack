@@ -1,6 +1,6 @@
 {
   "name": "me-stack",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A personal Claude Code workflow stack: go deep first, write less but verified code. Forked from pstack and evolved through feedback.",
   "author": {
     "name": "Shota Tanemura"

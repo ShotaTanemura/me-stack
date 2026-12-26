@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 
+import { MECHANICS } from "pi-claude-compat/index.ts";
+
 import meStack from "./index.ts";
 
 const ROOT = resolve(import.meta.dir, "..");
@@ -96,9 +98,18 @@ test("the mechanics snapshot comes from the pinned pi-claude-compat", async () =
   };
   const snapshot = (await Bun.file(
     `${ROOT}/pi/mechanics.snapshot.json`,
-  ).json()) as { source: { sha: string } };
-  expect(pkg.dependencies["pi-claude-compat"]?.split("#")[1]).toBe(
-    snapshot.source.sha,
+  ).json()) as { source: { sha: string }; mechanics: unknown };
+  const pin = pkg.dependencies["pi-claude-compat"];
+  expect(pin?.split("#")[1]).toBe(snapshot.source.sha);
+  expect(snapshot.mechanics).toEqual(MECHANICS);
+
+  const lock = Bun.JSONC.parse(await Bun.file(`${ROOT}/bun.lock`).text()) as {
+    workspaces: Record<string, { dependencies?: Record<string, string> }>;
+    packages: Record<string, unknown[]>;
+  };
+  expect(lock.workspaces[""]?.dependencies?.["pi-claude-compat"]).toBe(pin);
+  expect(lock.packages["pi-claude-compat"]?.[0]).toBe(
+    `pi-claude-compat@github:ShotaTanemura/pi-extensions#${snapshot.source.sha.slice(0, 7)}`,
   );
 });
 

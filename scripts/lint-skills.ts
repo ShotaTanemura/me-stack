@@ -88,6 +88,7 @@ const DETECTORS: Detector[] = [
   { mechanic: "AskUserQuestion", content: [/AskUserQuestion/] },
   { mechanic: "TodoWrite", content: [/TodoWrite/] },
   { mechanic: "WebSearch", content: [/\bWebSearch\b/] },
+  { mechanic: "WebFetch", content: [/\bWebFetch\b/] },
   { mechanic: "Skill tool", content: [/\bSkill tool\b/] },
   {
     mechanic: "disable-model-invocation",

@@ -2,7 +2,7 @@
   "source": {
     "repo": "ShotaTanemura/pi-extensions",
     "pullRequest": 14,
-    "sha": "c49e168c8c4b6ab8278cf6cc2e27864e66412133bf83146d6579398893eca4db",
+    "sha": "502478d8edfc8b8a451482c1ab0b6dccd4a8ed03fd010856f90f4f5ecf62957c",
     "command": "bun run mechanics"
   },
   "mechanics": [
@@ -51,6 +51,11 @@
       "name": "WebSearch",
       "status": "partial",
       "note": "searches a local SearXNG instance configured by searxng.url in claude-compat.json and supports only query and limit"
+    },
+    {
+      "name": "WebFetch",
+      "status": "partial",
+      "note": "fetches only public http(s) URLs with a browser-like user agent and returns readable text with 50,000-character paging; no model extraction, cache, or robots.txt handling"
     },
     {
       "name": "Skill tool",

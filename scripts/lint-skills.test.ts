@@ -313,6 +313,20 @@ describe("parity report", () => {
     );
   });
 
+  it("reports a skill that uses WebFetch", () => {
+    const { out } = lint(
+      makeRepo({
+        "skills/fetch/SKILL.md": skill(
+          "fetch",
+          "Use WebFetch to read a page.\n",
+        ),
+      }),
+    );
+    expect(out.split("\n")).toContain(
+      "WebFetch                       partial    1      skills/fetch/SKILL.md",
+    );
+  });
+
   it("reports a skill that uses plan mode as partial", () => {
     const { out } = lint(
       makeRepo({

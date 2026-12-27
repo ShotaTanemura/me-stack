@@ -53,7 +53,7 @@ The extension sets `CLAUDE_PLUGIN_ROOT` to the me-stack checkout when pi loads i
 
 pi-claude-compat supplies a read-only plan mode. Toggle it with `/plan`, `Ctrl+Alt+P` in the TUI, or start a session with `--plan`. Pi leaves `Shift+Tab` to its thinking-level cycle.
 
-Plan mode is partial on pi. Approval runs only in the TUI, plans persist only in session entries, `readOnlyHint` on MCP tools is trusted and unverified, and `Agent` children are restricted to `read`, `grep`, `find`, and `ls`.
+Plan mode is partial on pi. Approval runs in the TUI or through an RPC client that handles extension UI dialogs and passes `--rpc-dialogs`. Plans persist only in session entries, `readOnlyHint` on MCP tools is trusted and unverified, and `Agent` children are restricted to `read`, `grep`, `find`, and `ls`.
 
 ### Known gaps on pi
 

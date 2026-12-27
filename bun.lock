@@ -5,7 +5,7 @@
     "": {
       "name": "me-stack",
       "dependencies": {
-        "pi-claude-compat": "git+https://github.com/ShotaTanemura/pi-extensions.git#c49e168c8c4b6ab8278cf6cc2e27864e66412133bf83146d6579398893eca4db",
+        "pi-claude-compat": "git+https://github.com/ShotaTanemura/pi-extensions.git#502478d8edfc8b8a451482c1ab0b6dccd4a8ed03fd010856f90f4f5ecf62957c",
       },
       "devDependencies": {
         "@commitlint/cli": "21.3.0",
@@ -696,7 +696,7 @@
 
     "path-key": ["path-key@3.1.1", "", {}, "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q=="],
 
-    "pi-claude-compat": ["pi-claude-compat@github:ShotaTanemura/pi-extensions#c49e168", { "peerDependencies": { "@earendil-works/pi-agent-core": "*", "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" } }, "ShotaTanemura-pi-extensions-c49e168", "sha512-T2vq+ZbIIMWk4GuMD8Uu1ZpElGK3trmBnBM+h000Xx/Iof+aUzYaHpxKC6lbwV72EepOmb6YCvkzlaCTGodUYQ=="],
+    "pi-claude-compat": ["pi-claude-compat@github:ShotaTanemura/pi-extensions#502478d", { "peerDependencies": { "@earendil-works/pi-agent-core": "*", "@earendil-works/pi-ai": "*", "@earendil-works/pi-coding-agent": "*", "@earendil-works/pi-tui": "*", "typebox": "*" } }, "ShotaTanemura-pi-extensions-502478d", "sha512-8avNLvOU7+JxDSn20eKTvArcCOpLpjyP+Nvc4nOawZsu2k0GgENiSIVqtKVL52mOubslxytFt6PM7KPiPhXDvA=="],
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 

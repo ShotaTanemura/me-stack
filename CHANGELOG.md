@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0](https://github.com/ShotaTanemura/me-stack/compare/v0.2.0...v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **me-stack:** add review-loop skill ([2eedac7](https://github.com/ShotaTanemura/me-stack/commit/2eedac7f5164fe0c7a5230ec688cb35d84b311ca))
+* **me-stack:** add review-loop skill ([98adc7d](https://github.com/ShotaTanemura/me-stack/commit/98adc7dec79d72089ae21ecf4246820c56e57bd6))
+* **me-stack:** consume RPC plan approval ([88f2c04](https://github.com/ShotaTanemura/me-stack/commit/88f2c044bbe477d67f002ec873882faa2f113b81))
+* **me-stack:** consume RPC plan approval ([36edf66](https://github.com/ShotaTanemura/me-stack/commit/36edf66b5124d7677a24ed0d4ae887fe619ef6ab))
+
 ## [0.2.0](https://github.com/ShotaTanemura/me-stack/compare/v0.1.0...v0.2.0) (2026-12-15)
 
 

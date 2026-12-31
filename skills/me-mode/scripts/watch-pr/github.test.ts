@@ -367,4 +367,20 @@ describe("context and stack discovery", () => {
     ]);
     expect(ordered.map((item) => Number(item.number))).toEqual([41, 42, 43]);
   });
+
+  it("stops instead of looping when two PRs target each other's branch", () => {
+    const ordered = orderStack(context, [
+      {
+        number: context.number,
+        headRefName: "feature",
+        baseRefName: "other",
+      },
+      {
+        number: parsePrNumber(43),
+        headRefName: "other",
+        baseRefName: "feature",
+      },
+    ]);
+    expect(ordered.map((item) => Number(item.number))).toEqual([43, 42]);
+  });
 });
